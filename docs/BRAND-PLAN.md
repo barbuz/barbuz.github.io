@@ -177,8 +177,13 @@ and voice, and they are each allowed to look like themselves.
 - Cross-links: each app's page on the hub, and the hub linked from each app.
   ✅ done from both ends. The four web apps carry the credit in their own chrome;
   the Firefox extension carries it in its manifest instead (decision 5).
-- One shared social/OG image template. Not started: the hub has `og.png`
-  (1200×630), and no app declares an `og:image`.
+- One shared social/OG image template. ✅ the cards are generated from one
+  template and served from the hub: `brand/generate-og.mjs` →
+  `static/og/<slug>.png`, night ground, the app's own icon, its name, its
+  tagline only where the name does not say what the app is (`byom`,
+  `the stylus`), and the lockup in the corner as the credit. The apps still need
+  to declare `og:image` pointing at those URLs; that wiring is the only part of
+  Phase 5 left.
 
 **The credits line is for apps with a page.** An extension has no page of its own
 to put one on, and a visible line is the weakest form of provenance — a fork can
@@ -202,6 +207,6 @@ rather than beside it.
 
 Tokens, then the mark, then the copy pass — all on the page. Only then the apps.
 
-Phases 1–4 are done, with no open follow-ups. Phase 5 is next, and it is down to
-one item: the shared OG image template. The stylus production promotion remains
-its normal separate release flow.
+Phases 1–4 are done, with no open follow-ups. Phase 5 has one item left: the
+apps declaring `og:image` against the cards now served from `static/og/`. The
+stylus production promotion remains its normal separate release flow.
