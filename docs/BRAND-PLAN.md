@@ -160,20 +160,31 @@ already had a toggle; `byom` and `digitofono` now use the shared
 changes colour rather than the app's voice. Both resolve from a stored choice or
 the OS preference before first paint, and persist a manual choice.
 
-`byom` and `digitofono` are implemented and previewed in PRs
+`byom` and `digitofono` landed in
 [barbuz/byom#64](https://github.com/barbuz/byom/pull/64) and
-[barbuz/digitofono#6](https://github.com/barbuz/digitofono/pull/6). Merge is the
-remaining step.
+[barbuz/digitofono#6](https://github.com/barbuz/digitofono/pull/6), both merged
+on 2026-11-26. Phase 4 has no open follow-ups.
 
 ## Phase 5 — join the apps up
 
-The last step, and the one that makes them feel like a family rather than a
-palette swap.
+The last step, and a deliberately thin one: the apps already share colour, type
+and voice, and they are each allowed to look like themselves.
 
-- A consistent top-bar or footer pattern across the apps: same mark position,
-  same "back to barbuz" affordance.
+- ~~A consistent top-bar or footer pattern across the apps~~ — **dropped.** Each
+  app keeps its own chrome and its own identity. What is shared is the **credits
+  line**: "made by barbuz", linking to the hub. Same words, same destination,
+  wherever the app chooses to put it. Nothing about placement is prescribed.
 - Cross-links: each app's page on the hub, and the hub linked from each app.
-- One shared social/OG image template.
+  ✅ done from both ends. The four web apps carry the credit in their own chrome;
+  the Firefox extension carries it in its manifest instead (decision 5).
+- One shared social/OG image template. Not started: the hub has `og.png`
+  (1200×630), and no app declares an `og:image`.
+
+**The credits line is for apps with a page.** An extension has no page of its own
+to put one on, and a visible line is the weakest form of provenance — a fork can
+copy it. Its equivalent is `developer` (name + hub URL) and `homepage_url` in the
+manifest, which `about:addons` and the AMO listing display next to the signature
+rather than beside it.
 
 ---
 
@@ -185,11 +196,12 @@ palette swap.
 | 2 | ~~logo direction~~ — **settled**: the mark is the `b`, and the wordmark is built from the same strokes | done |
 | 3 | ~~does any app need a dark mode of its own, or is barbuz-night the only dark?~~ — **settled**: yes. All four apps have day/night; byom and digitofono use the shared faces with their own type locked | done |
 | 4 | the draft's three fake "Featured Projects" — **resolved**: replaced on the Leo face by an **Experience** list built from the author's CV, plus new **Community** and **Publications** sections. See `COPY-NOTES-LEO.md` § 10a–10c. | Phase 3 (Leo) — done |
+| 5 | **is the Firefox data tracker in brand scope?** — **settled: metadata, not chrome.** It keeps its own UI, its Firefox-native palette and its dark-only theme; it gets no credits line. The credit goes in the manifest instead: `developer` (barbuz → hub) and `homepage_url` (the source), which is what `about:addons` and AMO show. See [barbuz/firefox-data-tracker#6](https://github.com/barbuz/firefox-data-tracker/pull/6) | done |
 
 ## Order of work
 
 Tokens, then the mark, then the copy pass — all on the page. Only then the apps.
 
-Phases 1–4 are done. Phase 5 is next: joining the apps up. The stylus production
-promotion is a separate release flow, and the byom/digitofono day/night PRs are
-the only open Phase 4 follow-up.
+Phases 1–4 are done, with no open follow-ups. Phase 5 is next, and it is down to
+one item: the shared OG image template. The stylus production promotion remains
+its normal separate release flow.

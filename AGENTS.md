@@ -9,6 +9,11 @@ across several apps; this site is the source of truth for it.
   Tailwind, `adapter-static`, deployed to GitHub Pages by
   `.github/workflows/deploy.yml`). Source of truth for the brand.
 - `barbuz/match-the-gatherer` — Svelte + Vite PWA (MTG daily game).
+- `barbuz/firefox-data-tracker` — Firefox extension, no build step. Its icons
+  come from the shared mark; its UI keeps Firefox's own palette and type and is
+  deliberately not branded. It carries the brand in the manifest (`developer`,
+  `homepage_url`) rather than in the UI — decision 5 in `docs/BRAND-PLAN.md`.
+  Listed on the hub as a tool.
 - Sibling apps: `byom`, `digitofono`, `the-stylus`.
 
 ## Docs
@@ -388,8 +393,11 @@ this is the short version:
 4. **Phase 4** — apply to `match-the-gatherer`, `byom`, `digitofono`, `the
    stylus`. ✅ done. All four brand PRs merged; the stylus is in staging, with
    production promotion separate. Tokens are manual vendored copies with source
-   headers. Day/night exists in every app; byom and digitofono are in PRs #64
-   and #6. **Phase 5** — joining the apps up — is next.
+   headers. Day/night exists in every app; the last two, byom #64 and digitofono
+   #6, merged 2026-11-26. **Phase 5** — joining the apps up — is next, and the
+   shared OG image is all that is left of it: a consistent top-bar/footer was
+   dropped in favour of a shared credits line, with each app keeping its own
+   chrome.
 
 The governing rule is **content before layout**: settle the words first, then
 build the layout around them. Do not finalise a layout against placeholder text.
@@ -411,6 +419,12 @@ build the layout around them. Do not finalise a layout against placeholder text.
   `#anchor`: a flip is not a jump to a section, and the anchor belongs to the
   face being left, so it must not survive the turn.
 - The two footers share one shape: name · `github.com/barbuz` · year.
+- **The apps share a credits line, not a layout.** Every app carries "made by
+  barbuz" linking to the hub; where it sits is the app's own call. A consistent
+  top-bar/footer was considered for Phase 5 and dropped — each app keeps its own
+  chrome and identity. The Firefox extension is the exception: no line in the
+  UI, because a line there proves nothing a fork could not copy; its `developer`
+  and `homepage_url` manifest fields carry the credit instead.
 - State lives in `src/lib/persona.svelte.ts` (`$state` runes), shared by the
   toggle and the flip shell.
 - `JourneyMap.svelte` is imported in the browser only — MapLibre touches
