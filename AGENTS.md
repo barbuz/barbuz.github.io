@@ -438,10 +438,13 @@ this is the short version:
    stylus`. ✅ done. All four brand PRs merged; the stylus is in staging, with
    production promotion separate. Tokens are manual vendored copies with source
    headers. Day/night exists in every app; the last two, byom #64 and digitofono
-   #6, merged 2026-11-26. **Phase 5** — joining the apps up — is next, and the
-   shared OG image is all that is left of it: a consistent top-bar/footer was
+   #6, merged 2026-11-26.
+5. **Phase 5** — join the apps up. ✅ done. A consistent top-bar/footer was
    dropped in favour of a shared credits line, with each app keeping its own
-   chrome.
+   chrome. The shared OG card is the last piece and merged 2026-12-07 into all
+   four apps; the hub holds the generator and the cards. Two follow-ups sit
+   outside the phases: the fan content disclaimer is staging-only, and the app
+   URLs need re-scraping before their unfurls show the new image.
 
 The governing rule is **content before layout**: settle the words first, then
 build the layout around them. Do not finalise a layout against placeholder text.
