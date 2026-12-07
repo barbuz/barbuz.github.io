@@ -1,7 +1,7 @@
-# Design notes — palette
+# Design notes
 
-Decisions and the reasoning behind them, so the brand kit / `tokens.json` can be
-built from here without re-deriving anything.
+The palette, type and mark: the values, the measurements behind them, and the
+rules for changing them safely.
 
 ## Accent
 
@@ -17,21 +17,13 @@ Both are hue 221–224°, so they read as the same brand colour. The darker tone
 used on the light face and the lighter tone on the dark face — the opposite of
 intuitive, but it is what contrast requires (see below).
 
-### Why not a single accent for both faces
+### Why two tones, not one
 
-A single colour has to satisfy two opposing constraints. Measured:
-
-| Accent | vs dark bg | vs light bg | Verdict |
-|---|---|---|---|
-| `#C8FF4D` (lime, original) | 16.42 | **1.11** | invisible on light |
-| `#4D8DFF` (blue, first try) | 6.04 | **3.01** | only just passes on light |
-| `#3D7BFF` | **5.03** | **3.61** | passes on dark, weak on light |
-| `#1D4ED8` | **2.88** | **6.31** | fails on dark, strong on light |
-
-The two columns pull in opposite directions: every step that improves contrast
-on white reduces it on near-black. There is no value that is *good* on both —
-`#2F6FE0` is the closest to a compromise at 4.11 / 4.43, and it is mediocre on
-each rather than strong on either. So: two tones, one hue.
+A single colour has to satisfy two opposing constraints: every step that
+improves contrast on white reduces it on near-black. There is no value that is
+good on both — the closest compromise, `#2F6FE0`, measures 4.11 against night
+and 4.43 against day, mediocre on each. So each face gets its own tone of the
+same hue.
 
 ### Contrast rules applied
 
@@ -66,12 +58,9 @@ muted text, and accent all clear WCAG AA against it.
 
 Each face is coherent in temperature, and they sit at **opposite ends** on purpose:
 
-- **barbuz is cool.** Background `#0A0E17` is hue 222 (blue). Text `#E7EAF2` is
-  hue 224 — cool, to match. This is the fix that mattered most: the original
-  `#E9E7E1` text was hue **45 (warm)**, i.e. warmer than the blue background it
-  sat on, which is why the night face felt slightly muddy. Cool bg + cool text
-  reads as intentional.
-- **Leo is warm.** Background `#FAF8F3` is hue 43 (warm paper). Text `#1B1A17`
+- **barbuz is cool.** Background `#0A0E17` is hue 222 (blue); text `#E7EAF2` is
+  hue 224, cool to match. Cool ground with cool text reads as intentional.
+- **Leo is warm.** Background `#FAF8F3` is hue 43 (warm paper); text `#1B1A17`
   is hue 45. Warm-on-warm, like ink on cream.
 
 So the flip is not just light↔dark, it is **cool↔warm** — a stronger and more
@@ -100,10 +89,10 @@ must switch to the accent colour, which passes.
 
 ## Semantic colours
 
-Added in Phase 1, when the tokens became a shared file. The page does not use
-these yet; the apps will. Each is designed per face, not shared across them —
-the same reasoning as the accent, and the same trap if ignored (a colour that
-reads well on white is invisible on near-black).
+Available in the tokens for app UI; the page does not use them. Each is designed
+per face, not shared across them — the same reasoning as the accent, and the
+same trap if ignored (a colour that reads well on white is invisible on
+near-black).
 
 | Role | barbuz (night) | vs bg | Leo (day) | vs bg |
 |---|---|---|---|---|
@@ -126,11 +115,10 @@ against `surface-2`, which is the worst case for visibility.
 | barbuz | `rgba(61, 123, 255, 0.28)` | 1.55 | 9.61 |
 | Leo | `rgba(29, 78, 216, 0.28)` | 1.55 | 10.02 |
 
-**Why 0.28.** The first attempt used 0.16 / 0.12, which measured **1.03:1**
-against `surface-2` — indistinguishable, i.e. the state would not have been
-visible at all. 0.28 is the point where the tint reads as deliberate (≈1.55:1)
-while the text on it stays far above AA. It is a wash, not a border, so it is
-held below the 3:1 non-text threshold on purpose.
+**Why 0.28.** Below this the tint is indistinguishable from `surface-2` (0.16
+measures 1.03:1, so the state is invisible). 0.28 is where it reads as
+deliberate (≈1.55:1) while the text on it stays far above AA. It is a wash, not
+a border, so it is held below the 3:1 non-text threshold on purpose.
 
 ## Type
 
@@ -143,13 +131,6 @@ Mono is shared deliberately — it is the thread that makes the two faces read a
 one site.
 
 ### Why this pairing
-
-*This section reconstructs a decision that was made but never written down. The
-fonts arrived with the two-face page (`909388c`) and the palette notes were
-recorded at the time; the type was not. The evidence below is measured from the
-shipped files, but the reasoning is inference from the other brand decisions, not
-a quote from a recorded one. Treat the measurements as fact and the intent as the
-best available reading of it.*
 
 The type carries more of the split than the palette does. The palette is held to
 one accent hue at two lightnesses and two temperatures, so it cannot make the
@@ -229,8 +210,7 @@ third-party hop entirely, but neither is worth it for a score that already
 passes. If the Google Fonts dependency is ever removed for its own reasons —
 privacy, resilience — the CLS goes with it as a side effect.
 
-One measurement note for whoever revisits this. Two traps here, both of which
-cost an investigation an hour:
+Two measurement traps:
 
 - `PerformanceObserver` attributes the shift to a *sibling* of the node that
   changed size — it reported the `<section>` below the hero, which reads as a
@@ -242,10 +222,10 @@ cost an investigation an hour:
 
 ## Where these values live
 
-The palette is no longer defined in `src/app.css`. The source of truth is
-[`brand/tokens.json`](../brand/tokens.json), which generates `brand/tokens.css`
-(for the page and the static apps) and `brand/tokens.js` (for apps that build
-with a bundler). Both generated files are committed.
+The source of truth is [`brand/tokens.json`](../brand/tokens.json), which
+generates `brand/tokens.css` (for the page and the static apps) and
+`brand/tokens.js` (for apps that build with a bundler). Both generated files are
+committed.
 
 ```bash
 npm run tokens         # regenerate after editing the JSON
@@ -380,7 +360,7 @@ stroke, but no shipped asset uses it for size.
   crossing the letter rather than tucked under it.
 - **The `u` needs negative curvature.** With straight strokes the `u` reads as
   a `v`. Bulging the diagonal outward — away from the bowl's interior — gives it
-  the openness a `u` needs. This was the move that made the system work.
+  the openness a `u` needs.
 - **The right angle sits at the top of the bowl.** The bowl's corner is the
   right angle; the angle at the bottom of the diagonal is 45° or less.
 
@@ -407,9 +387,9 @@ the same value produces the same absolute bulge, not just a similar one.
 ### Stroked, round caps
 
 The mark is **stroked, never filled**, with **round caps and joins**, in both
-the wordmark and the icons. Filled and stroked were both tried; stroked keeps
-the counter open, which is what makes the `b` read as a `b` rather than a solid
-silhouette. Round caps match the letters.
+the wordmark and the icons. Stroked keeps the counter open, which is what makes
+the `b` read as a `b` rather than a solid silhouette. Round caps match the
+letters.
 
 ### The mark is heavier than the text
 
@@ -438,12 +418,11 @@ first letter. Any new lockup has to obey it.
 
 Two alignment rules come with it, and both are easy to get subtly wrong:
 
-- **Match the bowls, not the ink boxes.** The mark is scaled so its bowl
-  (baseline to x-height) equals the text's. The two then share a baseline. The
-  earlier version scaled the mark to the text's *ink height* and aligned *ink
-  tops* — which left the baselines **5.2px apart** on the card, because the
-  heavier stroke overshoots its cap more than the light one. Two boxes the same
-  height are not the same letter in the same place.
+- **Match the bowls, not the ink boxes.** Scale the mark so its bowl (baseline
+  to x-height) equals the text's, and the two share a baseline. Scaling to ink
+  height instead leaves the baselines apart, because the heavier stroke
+  overshoots its cap more than the light one. Two boxes the same height are not
+  the same letter in the same place.
 - **Keep the letter gap even.** The word starts one letter-gap to the right of
   the mark's ink, measured ink to ink (`gap - stroke`, i.e. 9 units), not from
   the mark's nominal width. The mark is wider than a text `b` (60 vs 49 ink
@@ -462,11 +441,8 @@ The mark is one shape. The kit is the *grammar* it was built from, freed from
 the letters, so a project can build UI that reads as barbuz without redrawing
 the logo. `brand/elements.mjs`.
 
-These are **not** pieces of the `b`. An earlier attempt cut the kit strictly
-from the `b`'s own strokes, and it was useless — every element was a fragment of
-one letter, so nothing could be used for a chevron or a play button. The useful
-thing was never the letter; it was the three rules the letter obeys. So the kit
-applies the rules to other shapes instead:
+These are **not** pieces of the `b`. The kit applies the three rules the letter
+obeys to other shapes, which is what makes them usable as UI:
 
 1. **Straight or bulged, never both on one edge.** An axis-aligned edge is
    straight; a diagonal bulges by the shared `K`. This is the same rule as the
@@ -498,63 +474,31 @@ named, so it is a decision rather than a drift.
 caller, and everything is lines and quadratics — the same primitives as the
 mark, so the same hand-rolled rasterizer can draw them.
 
-**Frozen, and trimmed from sixteen.** The kit started with sixteen shapes, but
-the other seven — `corner`, `wedge`, `slash`, `divider`, `branch`, `bracket`,
-`bullet` — named no screen and no verb. They were built on spec, before
-anything asked for them, which is the thing the plan's first principle ("content
-before layout") exists to prevent. A shape nobody has needed yet is not a brand
-asset; it is geometry to keep correct, and it had already cost several rounds of
-bug-fixing and two expansions of the checker.
+**Frozen and experimental.** The kit is frozen at the nine that name a UI verb.
+A shape nobody has needed yet is not a brand asset; it is geometry to keep
+correct. Nothing imports `elements.mjs` and no app consumes it, so treat the kit
+as a proof that the mark's grammar generates usable UI shapes, not as something
+to maintain. Grow it from a real screen that needs an icon, and add back only
+what that screen asks for.
 
-So the kit is **frozen at the nine with a verb, and marked experimental**:
-nothing imports `elements.mjs`, no app consumes it, and it is not a shipped
-asset. It is not in the plan — `docs/BRAND-PLAN.md` never mentions it, and its
-Phase 4 checklist (tokens, type, mark-derived icons, footer, voice) does not ask
-for it. Treat the kit as a proof that the mark's grammar generates usable UI
-shapes, not as something to maintain. Grow it from a real screen that needs an
-icon, in Phase 4, and add back only what that screen asks for.
-
-The parked seven, with their geometry, so they are a one-line restore rather
-than a re-derivation:
-
-| Element | Geometry | Why parked |
-|---|---|---|
-| `corner` | `edges([[0,100],[0,0],[100,0]], { ref: [40,60] })`, stroke 12 | A "barbuz card" framing motif, if one is ever wanted |
-| `wedge` | `edges([[0,100],[0,0],[100,0]], { ref: [40,60], close: true })`, fill | The bowl as a standalone blob; nothing calls for it |
-| `slash` | `edges([[0,100],[100,0]], { ref: [50,100] })`, stroke 12 | The mark's diagonal alone; decoration |
-| `divider` | the slash, plus `seg([0,50],[100,50])`, stroke 10 | Competes with a CSS rule |
-| `branch` | `edges([[0,0],[0,100],[100,0]], { ref: [40,60] })`, stroke 12 | The `b`'s gesture abstracted; no meaning on any screen |
-| `bracket` | `edges([[100,0],[0,0],[0,100],[100,100]], { ref: [50,50] })`, stroke 12 | Straight arms only; the framing motif again |
-| `bullet` | `edges([[0,0],[100,0],[0,100]], { ref: [60,40], close: true })`, fill | A list marker; text lists want `::marker`, not an SVG |
-
-**The checker is no longer a CI gate.** `npm run elements:check` still asserts
-every rule and is worth running whenever the module is touched, but it was
-removed from the deploy workflow at the freeze: it was the only CI step guarding
-a module nothing ships, while the mark — which does ship, in the favicon and
-every app icon — is what `icons:check` and `mark:check` protect. Spending CI
-rigour on the unused thing and not the shipped one had the priority backwards.
+**The checker is not a CI gate.** Run `npm run elements:check` by hand when the
+module is touched. It is not in the deploy workflow: it guards a module nothing
+ships, while the mark — which does ship, in the favicon and every app icon — is
+protected by `icons:check` and `mark:check`.
 
 **The engine is the reusable part.** `edges()`, `seg()`, the shared `K` and the
 node device are what make a new icon read as barbuz, and they are a few dozen
-lines. The catalogue is the speculative part, and it is the part that was
-trimmed. If a Phase 4 app needs an icon the nine do not cover, the right move is
-to compose it from `edges()` against a real screen — not to re-add the parked
-seven wholesale.
+lines. Compose a new icon from `edges()` against a real screen.
 
-**Two defects that were silent, and are now asserted.** Neither broke rendering,
-so nothing looked wrong while the output was:
+**Two invariants the checker asserts.**
 
-- **The viewBox clipped the ink.** The nominal box is the *centrelines'* box, so
-  a round cap reaches half a stroke past it. The viewBox was the bare box, so
-  every element whose stroke touched an edge had its caps cut off, and the node
-  mask was sized from the same bare box, so a node on an edge lost its knockout.
-  Both are now sized from the real ink, and `elements:check` asserts the viewBox
-  covers it.
-- **A filled element drew no node device.** `elementSvg` short-circuited on
-  `el.fill`, so `nodes: true` was a no-op for `play` — and the reason was
-  upstream: the device sizes its hole and ring from the element's stroke, and a
-  filled element has none, so the radii were zero. Sizing from the kit default
-  fixes it; the checker asserts a mask and rings are always emitted.
+- **The viewBox covers the ink.** The nominal box is the *centrelines'* box, so
+  a round cap reaches half a stroke past it. Size the viewBox from the real ink,
+  or every element whose stroke touches an edge has its caps clipped, and a node
+  on an edge loses its knockout.
+- **A filled element still draws its node device.** A filled element has no
+  stroke, so the device sizes from the kit default instead of its radii being
+  zero.
 
 ### Assets
 
@@ -573,9 +517,8 @@ exact, and it avoids a native SVG dependency in the toolchain. CI runs
 
 #### Why the rasterizer is hand-rolled — and when to stop
 
-This is a deliberate "fine now, revisit if the geometry gets richer" decision,
-not a permanent verdict. The reasoning is recorded here so it is not re-litigated
-from scratch, and so the trigger to revisit is written down rather than felt.
+This is a deliberate "fine now, revisit if the geometry gets richer" decision.
+The trigger to revisit is written down rather than felt.
 
 **Why it is fine now.** The mark is three line segments and one quadratic.
 Nothing else — no fills, no gradients, no boolean operations, no winding rules.
@@ -584,20 +527,11 @@ not an approximation of a general renderer; for this input it *is* the
 computation. It is about 100 lines, and it keeps a native toolchain out of the
 repo.
 
-**The measurements, so nobody has to redo them.** The realistic alternative is
-`@resvg/resvg-js`, rendering the SVG that `tileSvg()` already produces. Tested
-on the same 512px tile:
-
-| | output | notes |
-|---|---|---|
-| hand-rolled | **5,782 bytes** | `filter=none` + `deflate 9` |
-| resvg | 9,153 bytes | 1.58× larger |
-| pngjs (encoder only) | 10,171 bytes | 1.76× larger |
-
-Pixel-wise the two renderers agree: max channel difference 64/255, confined to
-antialiased edges (610 edge pixels, 252 interior). That is two renderers
-converging, not one being wrong. `resvg` also declares 12 platform packages
-(~8 MB installed), which is the native dependency the generator exists to avoid.
+**The alternative, measured.** `@resvg/resvg-js` renders the SVG that
+`tileSvg()` already produces. On the same 512px tile it is 9.2 KB against the
+hand-rolled 5.8 KB, agrees pixel-for-pixel apart from antialiased edges, and
+brings 12 platform packages (~8 MB installed) — the native dependency the
+generator exists to avoid.
 
 **The trigger to revisit.** Switch to a real renderer the moment the mark gains
 any of: filled shapes, gradients, more than one subpath with a fill rule, or
@@ -666,12 +600,11 @@ the adapter writes `build/thanks/index.html` rather than `build/thanks.html`.
 GitHub Pages resolves the directory form without a rewrite, and the redirect
 target is `barbuz.github.io/thanks` either way.
 
-**One title, and the pre-paint script had to learn it.** `app.html` used to
-carry a static `<title>barbuz</title>`, which sat *before* the `svelte:head`
-title every route bakes in. Two `<title>` elements in one document and the
-browser takes the first, so `/thanks` was titled `barbuz`. The static element is
-gone, and the persona script now only sets the title on the landing page, since
-it runs pre-paint and would otherwise overwrite any route's own title.
+**One title only.** `app.html` must not carry a static `<title>`: it would sit
+before the `svelte:head` title every route bakes in, and the browser takes the
+first, so `/thanks` would be titled `barbuz`. The persona script sets the title
+only on the landing page, since it runs pre-paint and would otherwise overwrite
+a route's own title.
 
 The link underline uses the solid `--accent` (5.03:1 on night), not `--line`
 (1.38:1) or `--accent-soft`: it is the link's only affordance, so it carries
@@ -684,11 +617,9 @@ The second paragraph of About, as plain prose:
 > Everything here is free. No ads, no tracking, no accounts. If one of them
 > earned it, you can [leave a tip ↗].
 
-**It is a paragraph, not a section.** It started as a `.section--aside` between
-Tools and About, which worked but gave a funding ask the same structural weight
-as Apps or Tools. A tip jar is a closing thought, not a stop on the page, and
-About is where the page stops being a catalogue and becomes a person. The ask
-lands better as the last thing he says than as its own band.
+**It is a paragraph, not a section.** A tip jar is a closing thought, not a stop
+on the page, and About is where the page stops being a catalogue and becomes a
+person. The ask lands better as the last thing he says than as its own band.
 
 **It cannot go below About.** About is the last section and carries the
 cross-face link, so it has to close the page for the pair to stay symmetric with

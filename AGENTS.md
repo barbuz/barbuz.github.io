@@ -1,7 +1,8 @@
 # barbuz.github.io — working notes
 
-Notes for anyone (human or agent) working in this repo. The brand is spread
-across several apps; this site is the source of truth for it.
+Notes for anyone (human or agent) working in this repo. This site is the source
+of truth for the brand. `docs/BRAND.md` records what each app takes from it and
+what needs particular care in each one.
 
 ## Repos
 
@@ -11,9 +12,8 @@ across several apps; this site is the source of truth for it.
 - `barbuz/match-the-gatherer` — Svelte + Vite PWA (MTG daily game).
 - `barbuz/firefox-data-tracker` — Firefox extension, no build step. Its icons
   come from the shared mark; its UI keeps Firefox's own palette and type and is
-  deliberately not branded. It carries the brand in the manifest (`developer`,
-  `homepage_url`) rather than in the UI — decision 5 in `docs/BRAND-PLAN.md`.
-  Listed on the hub as a tool.
+  deliberately not branded. It carries the credit in the manifest (`developer`,
+  `homepage_url`) rather than in the UI. Listed on the hub as a tool.
 - Sibling apps: `byom`, `digitofono`, `the-stylus`.
 
 ## Docs
@@ -24,11 +24,9 @@ nothing in `docs/` reaches the public site. Do not move it into `static/`.
 
 | File | What it is |
 |---|---|
-| `docs/DESIGN-NOTES.md` | Palette decisions and the reasoning: the two-tone accent, the temperature rule, measured contrast tables, the type stack. |
-| `docs/BRAND-PLAN.md` | The plan for growing the identity into the apps. Phases, order, open decisions. Authority for what to do next. |
-| `docs/VOICE-NOTES.md` | The two registers and the shared rules. The reference the copy pass is written against. |
-| `docs/COPY-NOTES-BARBUZ.md` | Current-vs-proposed copy pairs on the barbuz face. |
-| `docs/COPY-NOTES-LEO.md` | Draft-vs-current copy pairs on the Leo face. |
+| `docs/BRAND.md` | The current state: what each app takes, per-app attention, and the rules for changes. |
+| `docs/DESIGN-NOTES.md` | Palette, type and mark: the values, the measurements, and how to change them safely. |
+| `docs/VOICE-NOTES.md` | The two registers and the shared rules for all copy. |
 
 ## Build and run
 
@@ -72,7 +70,7 @@ display face only. Reasoning and measurements: `docs/DESIGN-NOTES.md` →
 
 The fonts load from Google Fonts with `display=swap`, so the fallback→real swap
 reflows the heroes and **that reflow is the entire CLS** (0.0186 desktop,
-0.0222 mobile). It passes comfortably; it is recorded, not fixed. One trap if you
+0.0222 mobile). It passes comfortably; it is accepted, not fixed. One trap if you
 ever measure it: both faces stay in the layout tree (`.face` is
 `position: absolute; inset: 0`), so the hidden face's reflow counts toward the
 visible page — scope measurements to `.face--leo` / `.face--barbuz` and hide one
@@ -137,8 +135,7 @@ it is an erasing disc, except on the opaque tiles and the card, where painting
 the ground colour keeps the icon opaque. Pass `{ nodes: false }` for the bare
 stroke. **No size opts out:** the device is kept even at 16px, where it is
 texture rather than a readable ring — a mark with the device, however small, is
-preferred to one without it. This also makes `favicon.ico` agree with
-`favicon.svg`, which always drew it.
+preferred to one without it. `favicon.ico` and `favicon.svg` both draw it.
 
 The page reads the mark too: `src/lib/Wordmark.svelte` renders the nav lockup
 from `lockupSvg()`, sized by a `height` prop (default 28px). The device is on
@@ -147,6 +144,10 @@ device threshold: the word's thinner stroke makes its knockouts the smallest
 elements on the page, and 28px keeps them near 1.9px. `mark.mjs` is not in the
 type-checked program, so `brand/mark.d.mts` declares the surface the page
 imports — update it if a signature changes.
+
+In any lockup the mark is the first `b`, so the word beside it is `arbuz`,
+never `barbuz`. Use `lockup()`, which places both parts and matches the bowls
+and baseline.
 
 Reasoning and the full argument: `docs/DESIGN-NOTES.md`, "The mark".
 
@@ -189,21 +190,20 @@ Icons are copies under `brand/app-icons/`; its README records where each came
 from and the licensing note on the stylus art. If an app changes its icon, copy
 the new file and run `npm run og`.
 
-The hub's own card is separate and unchanged: `static/og.png`, still drawn by
-`generate-icons.mjs` because it is the lockup alone — no icon, no type, nothing
-the hand-rolled rasterizer cannot do.
+The hub's own card is separate: `static/og.png`, drawn by `generate-icons.mjs`
+because it is the lockup alone — no icon, no type, nothing the hand-rolled
+rasterizer cannot do.
 
 ## The element kit (frozen, experimental — not shipping)
 
 `brand/elements.mjs` is a reusable element library for other projects. It is
-**frozen at nine elements and marked experimental**: nothing imports it, no app
-consumes it, and it is not in `docs/BRAND-PLAN.md`. Do not polish or extend it
-on spec — grow it from a real screen that needs an icon, in Phase 4.
+**frozen at nine elements and marked experimental**: nothing imports it and no
+app consumes it. Do not polish or extend it on spec — grow it from a real screen
+that needs an icon.
 
 The core set names a UI verb: `chevron`, `play`, `caret`, `arrow`, `check`,
-`cross`, `dot`, `ring`, `progress`. Seven more were parked — `corner`, `wedge`,
-`slash`, `divider`, `branch`, `bracket`, `bullet` — with their geometry recorded
-in `docs/DESIGN-NOTES.md` → "The element kit" for a one-line restore.
+`cross`, `dot`, `ring`, `progress`. Shapes that name no screen were dropped
+rather than kept as dead geometry.
 
 These are **not** cut from the `b`; they apply the mark's *grammar* to other
 shapes:
@@ -222,10 +222,9 @@ tick reads as a wobble.
 The viewBox is padded to cover the ink — a round cap reaches half a stroke past
 the nominal box, and a node ring a little further — so nothing is clipped.
 
-`npm run elements:check` asserts the rules and the emitted geometry. **It is no
-longer a CI gate** — run it by hand when the module is touched; it was dropped
-from the workflow at the freeze because it guarded a module nothing ships.
-Kit rationale: `docs/DESIGN-NOTES.md` → "The element kit".
+`npm run elements:check` asserts the rules and the emitted geometry. It is not a
+CI gate — run it by hand when the module is touched. Kit rationale:
+`docs/DESIGN-NOTES.md` → "The element kit".
 
 ## Paths: one `M` per run
 
@@ -233,59 +232,44 @@ Kit rationale: `docs/DESIGN-NOTES.md` → "The element kit".
 carries only its two endpoints, so each contributes a bare `L`/`Q` that assumes
 the pen already sits on its start — true only while the strokes form **one
 continuous line**. One letter is; a **word is not**, and neither is an element
-like `arrow` or `cross`. Drawn without a fresh `M`, the pen travels
-straight across the gap and the shape fuses: the lockup's `arbuz` rendered as a
-single blob, and `cross` lost a diagonal.
+like `arrow` or `cross`. Drawn without a fresh `M`, the pen travels straight
+across the gap and the shape fuses.
 
-`strokedPath()` now starts a subpath wherever the pen jumps, and both
-`mark.mjs` and `elements.mjs` share it. `npm run mark:check` and rule 4 of
-`elements:check` assert one `M` per run, so a future multi-run shape cannot
-regress silently. The rasterizer was never affected — it draws polylines, not
-paths.
+`strokedPath()` starts a subpath wherever the pen jumps, and both `mark.mjs` and
+`elements.mjs` share it. `npm run mark:check` and rule 4 of `elements:check`
+assert one `M` per run, so a future multi-run shape cannot regress silently.
 
 ## Basemap tiles (the Journey map)
 
 The Journey map reads a Protomaps vector tileset over PMTiles, so its base layer
-is an external dependency. It has broken once; the failure mode is worth knowing.
-
-The style used to point at a **dated** build:
-
-```
-pmtiles://https://build.protomaps.com/20260105.pmtiles   # ← rots
-```
-
-That host keeps only the **last week** of daily builds, plus the latest build of
-each patch version. Every older date 404s. **A pinned date is not a stable pin
-here — it is a delayed failure.** It works when written and breaks on its own,
-with no change to the repo.
-
-When it broke, the country outlines and the journey line still drew, because
-they come from a separate GeoJSON source. So the map looked like a styling bug
-while the real cause was a dead URL. Check the tileset before touching CSS.
-
-Use the stable mirror instead:
+is an external dependency. Use the stable mirror:
 
 ```
 pmtiles://https://data.source.coop/protomaps/openstreetmap/v4.pmtiles
 ```
 
-It is not part of the rolling window. It is a large archive (~135 GB), but
-PMTiles is range-addressed, so the browser fetches only the byte ranges for the
-tiles in view — the full file is never downloaded. It serves
+**Never pin a dated Protomaps build.** `build.protomaps.com/<date>.pmtiles` keeps
+only the last week of daily builds plus the latest build of each patch version;
+older dates 404. A pinned date is a delayed failure, not a stable pin. If the
+basemap disappears but the country outlines and journey line still draw, the
+tileset is the first thing to check — those come from a separate GeoJSON source,
+so the map looks like a styling bug while the real cause is a dead URL.
+
+The mirror is a large archive (~135 GB), but PMTiles is range-addressed, so the
+browser fetches only the byte ranges for the tiles in view. It serves
 `access-control-allow-origin: *` and `accept-ranges: bytes`, both required for
 the browser to range-read it.
 
 The style's `source-layer` names (`earth`, `landcover`, `landuse`, `roads`,
 `water`, …) must match the tileset's schema. They match this mirror exactly. If
-you ever change the tileset, check the schema with `pmtiles show <url>` first.
+you change the tileset, check the schema with `pmtiles show <url>` first.
 
 The sprite and glyphs assets (`protomaps.github.io/basemaps-assets/…`) are
-path-versioned (`/v4/`), not date-versioned, so they are stable and can stay
-pinned as they are.
+path-versioned (`/v4/`), not date-versioned, so they are stable.
 
 If a fully self-hosted basemap is ever wanted, `pmtiles extract` cuts a small
 global or regional archive — a world z0–5 extract is ~15 MB, which removes the
-external dependency entirely. Not done yet because it adds a build step.
+external dependency entirely. Not done because it adds a build step.
 
 ### Loading order and the reveal
 
@@ -302,8 +286,7 @@ and `maybeReveal()` runs the reveal once both `styleLoaded` and the map's own
 
 **It is gated on the style, not on `map.on('load')`.** `load` also waits for the
 first base tiles to *render*, and the outlines need no tile at all — gating on it
-put the outlines behind the slowest thing on the page. That single change took
-the "scrolled to the map immediately" case from ~3.3 s to ~0.4 s.
+puts the outlines behind the slowest thing on the page.
 
 The outlines are also **prefetched** on `requestIdleCallback` (falling back to a
 timer where that is unsupported), so the network round trip is already spent by
@@ -313,23 +296,12 @@ The reveal is choreographed in three beats, because the order carries the story:
 **Italy, then the route drawing west to east, then Australia.** The timings are
 `ITALY_HOLD_MS`, `LINE_DRAW_MS` and `LINE_SEGMENTS` at the top of the component.
 
-The route is **one layer**, not one per segment. It used to be ~100 layers with
-an inline source each, faking a gradient; that was ~800 ms of paint — twice the
-cost of everything else in the reveal — and it never actually animated, because
-every `addLayer` in the loop landed in the same frame, so the "movement" was a
-single pop. It is now a single `line` layer with `line-gradient` over
-`line-progress`, and the animation grows the source's coordinates one step per
-frame. Truncating the geometry (rather than using `line-trim-offset`, which this
-MapLibre does not have) keeps `line-progress` relative to what is drawn, so the
-gradient stretches smoothly and lands exactly on the final ramp.
-
-Measured on a local threaded server, from scroll to fully drawn:
-
-| Scrolled to the map | Outlines complete |
-|---|---|
-| immediately | ~1.6 s |
-| ~0.4 s in | ~1.1 s |
-| after the map settles | ~0.7 s |
+The route is **one layer**, not one per segment. It is a single `line` layer with
+`line-gradient` over `line-progress`, and the animation grows the source's
+coordinates one step per frame. Truncating the geometry (rather than using
+`line-trim-offset`, which this MapLibre does not have) keeps `line-progress`
+relative to what is drawn, so the gradient stretches smoothly and lands exactly
+on the final ramp.
 
 The remaining floor is the basemap's own tile loading, which is a separate
 dependency.
@@ -339,14 +311,12 @@ dependency.
 Hovering the country *name* in the prose fills that country on the map; leaving
 clears it. The fill is a hover affordance, not a selection state — clicking a
 name flies the map there and deliberately does **not** fill, or the country
-stayed painted after the pointer left.
+would stay painted after the pointer left.
 
 The handlers are on `pointerenter` / `pointerleave`, not `mouseenter` /
 `mouseleave`, and they bail unless `pointerType === 'mouse'`. Touch fires an
 emulated `mouseenter` on tap and no `mouseleave` until something else is tapped,
-so on a phone the fill used to stick until you tapped elsewhere. A real mouse is
-the only input with a meaningful "still hovering" state, so it is the only one
-allowed to set the fill.
+so a mouse is the only input with a meaningful "still hovering" state.
 
 ### The country outlines are vendored
 
@@ -356,164 +326,73 @@ draws — **~329 KB of JSON, ~102 KB gzipped**. It is generated by
 `datasets/geo-countries`, coordinates rounded to 4dp, and committed. Regenerate
 it only if the source or the country list changes; it is not a build step.
 
-This replaced fetching the upstream world dataset at runtime. Worth recording
-why, because the numbers are easy to get wrong:
+Serving it from our own origin makes it cacheable indefinitely and immune to
+upstream rot — the same reasoning that keeps the papers in `static/papers/`.
+The upstream world dataset also carried a five-minute cache and required parsing
+all 258 countries to draw two. When sizing a payload, measure the transferred
+bytes (`content-encoding` in hand), not the parsed size.
 
-| | Transferred |
-|---|---|
-| Upstream world dataset, gzipped | **4.4 MB** |
-| Same file, as parsed JSON | 14.6 MB |
-| Vendored two-country extract, gzipped | **102 KB** |
-
-**The 14.6 MB figure is the decompressed size; 4.4 MB is what crossed the wire.**
-Quoting the parse size as a download overstates the problem by 3×, and it is the
-number that was in this file for a while. Measure with `content-encoding` in
-hand before sizing a payload.
-
-Two further costs that made the fetch worse than its byte count: the response
-carried `cache-control: max-age=300`, so a returning reader paid again after
-five minutes, and drawing two outlines meant parsing all 258 countries. The
-vendored file is served from our own origin, so it is cacheable indefinitely and
-cannot rot — the same reasoning that keeps the papers in `static/papers/`.
-
-`getCountryBoundary(name)` now takes a plain name; the multi-spelling lookup
-went away with the upstream dataset, whose `ADMIN` / `NAME` fields could
-disagree (`Italy` / `Italian Republic`). The extract uses the `name` field,
-which is stable.
+`getCountryBoundary(name)` takes the plain `name` field from the extract.
 
 The tileset cannot supply these outlines for free: its `earth` layer is one
 unnamed landmass per tile, so there is nothing to select a country by.
 
-## Phase 2 scratch — the mark
-
-The **settled** geometry is in the repo: `brand/mark.mjs`, with the assets in
-`static/`. That is what to edit and what to reuse; see `brand/README.md` and
-`docs/DESIGN-NOTES.md#the-mark`.
-
-The **exploration** that got there lives outside the repo, in
-`/workspace/scratch/mark/` — specimen pages only, no artifact, nothing there
-belongs in a commit. Regenerate and serve them with:
-
-```bash
-cd /workspace/scratch/mark && python3 gen.py   # writes ./out/
-cd out && python3 -m http.server 12000
-```
-
-**Do not put it in `/tmp`.** `/tmp` is wiped mid-session here, which kills both
-the files and any server running from them. `/workspace/` persists.
-
-The direction it settled on: **the mark is the `b`** — stroked with round caps
-everywhere, in the wordmark and the icons alike — and `barbuz` is set in a
-derived typeface where every letter is a subset of the `b`'s four strokes
-`{S, V, H, D}` — `a = VHD`, `r = VH`, `u = VD`, `z = HD`. The `z` also carries
-a foot in the accent (see "The mark"), so `HD` alone would read as a `7`.
-`k > 0` means curvature bulging **outward**.
-
-**The icon rasterizer is hand-rolled, and that is load-bearing.** It is exact
-only while the mark stays lines and quadratics — which is all it is today. If
-the geometry ever gains fills, gradients or path booleans, it stops being exact
-and a real renderer (`resvg`) becomes the right call. The measurements and the
-trigger are in `docs/DESIGN-NOTES.md#why-the-rasterizer-is-hand-rolled--and-when-to-stop`.
-Placement is shared too: `markFit()` in `mark.mjs` is the only place the
-square-tile fit lives, so the SVG and the raster cannot drift.
-
-**In any lockup, the mark is the first `b`** — so the word beside it is `arbuz`,
-never `barbuz`. Use `lockup()` in `mark.mjs`; it places both parts and matches
-the bowls and baseline. Setting the full name draws the `b` twice. See
-`docs/DESIGN-NOTES.md#the-lockup-the-mark-is-the-first-b`.
-
-## Order of work
-
-Page-only phases first, then the apps. `docs/BRAND-PLAN.md` is the authority;
-this is the short version:
-
-1. **Tokens** — extract to `brand/tokens.json` / `brand/tokens.css` (Phase 1). ✅ done
-2. **The mark** — settle the logo and favicon (Phase 2). ✅ done
-3. **Voice and copy** — fix what the page says (Phase 3). ✅ done. The voice
-   guide is `docs/VOICE-NOTES.md`; both faces have had their pass. barbuz's
-   landed in PR #9 (`74a1da7`) and Leo's on `leo-copy-pass`, including the old
-   "Featured Projects", rebuilt as **Experience** with new **Community** and
-   **Publications** sections. Neither face has open copy work.
-4. **Phase 4** — apply to `match-the-gatherer`, `byom`, `digitofono`, `the
-   stylus`. ✅ done. All four brand PRs merged; the stylus is in staging, with
-   production promotion separate. Tokens are manual vendored copies with source
-   headers. Day/night exists in every app; the last two, byom #64 and digitofono
-   #6, merged 2026-11-26.
-5. **Phase 5** — join the apps up. ✅ done. A consistent top-bar/footer was
-   dropped in favour of a shared credits line, with each app keeping its own
-   chrome. The shared OG card is the last piece and merged 2026-12-07 into all
-   four apps; the hub holds the generator and the cards.
-
-The governing rule is **content before layout**: settle the words first, then
-build the layout around them. Do not finalise a layout against placeholder text.
-
 ## Conventions
 
-- The persona is resolved from the URL query (`?leo`), not the route. `/leo` was
-  considered risky and rejected.
+- The persona is resolved from the URL query (`?leo`), not the route.
 - Cross-face links are `?leo` / `?barbuz` with `preventDefault` and
   `setPersona(...)`, so they flip without a reload. **They carry no `↗`** — a
   flip stays on the site, and the arrow means leaving it. Both faces put their
   cross-face link **at the foot of the page**, so the pair is symmetric by
   position: barbuz's closes its About (its last section), Leo's sits in a
-  headless `.section--aside` above Contact. Matching the *slot* (About) was the
-  old rule; matching the *place* is what reads as symmetric. The tip jar is the
-  **second paragraph of About**, not a section of its own: About has to stay the
-  last section so the cross-face link keeps closing the page.
+  headless `.section--aside` above Contact. The tip jar is the **second
+  paragraph of About**, not a section of its own: About has to stay the last
+  section so the cross-face link keeps closing the page.
 - **A flip drops the URL hash.** `setPersona` writes `/?leo` / `/` with no
   `#anchor`: a flip is not a jump to a section, and the anchor belongs to the
   face being left, so it must not survive the turn.
 - The two footers share one shape: name · `github.com/barbuz` · year.
-- **The apps share a credits line, not a layout.** Every app carries "made by
-  barbuz" linking to the hub; where it sits is the app's own call. A consistent
-  top-bar/footer was considered for Phase 5 and dropped — each app keeps its own
-  chrome and identity. The Firefox extension is the exception: no line in the
-  UI, because a line there proves nothing a fork could not copy; its `developer`
-  and `homepage_url` manifest fields carry the credit instead.
+- **The apps share a credits line, not a layout.** Every app with a page carries
+  "made by barbuz" linking to the hub; where it sits is the app's own call. Each
+  app keeps its own chrome and identity. The Firefox extension is the exception:
+  no line in the UI, because a line there proves nothing a fork could not copy;
+  its `developer` and `homepage_url` manifest fields carry the credit instead.
 - State lives in `src/lib/persona.svelte.ts` (`$state` runes), shared by the
   toggle and the flip shell.
 - `JourneyMap.svelte` is imported in the browser only — MapLibre touches
   `window` at import time.
-- Text and logos are still draft; Phase 2 and Phase 3 settle them.
 
 ## The Leo portrait
 
 `static/leo-ghignone.{webp,jpg}` is the portrait in the About section — the only
 photograph on the site, and only on the Leo face. A photo belongs to the warm
 face: barbuz's identity is the **mark**, and a portrait there would compete with
-it. Leo's identity is a person, and the face was missing the human.
+it. Leo's identity is a person, and the face needs the human.
 
-It sits **beside the prose, on the right**, uncropped (0.96 aspect). The other
-options — square, circular, full-width band, photo-left — were rendered and
-rejected: a square crop killed the background's strongest horizontal line but
-lost the as-is framing, and the circle was the one layout that could have been
-any team page anywhere.
-
-The source was 898×934 / 217 KB, which is 3× what a 320px slot needs. It is
-downsampled to 704px (2× display) and served through `<picture>` — WebP at 69 KB,
-JPEG fallback at 92 KB. Framing is untouched; only the resolution changed.
+It sits **beside the prose, on the right**, uncropped (0.96 aspect). The image is
+downsampled to 704px (2× the 320px display slot) and served through `<picture>` —
+WebP at 69 KB, JPEG fallback at 92 KB. Framing is untouched.
 
 `loading="eager"` is deliberate: it is above the fold, so lazy would hurt LCP.
 Explicit `width`/`height` come from the **resized** file (704×732), not the
 original, or the aspect-ratio hint would be wrong.
 
 The photo column is `clamp(14rem, 24vw, 20rem)`, not a fixed 20rem. A fixed
-column squeezed the prose to ~45 characters just above the 60rem breakpoint;
+column squeezes the prose to ~45 characters just above the 60rem breakpoint;
 clamping lets the photo yield first, so the text holds ~71ch at 960px while
 desktop still gets the full 320px.
 
 Below 60rem the two stack and the photo **leads**, so the face introduces the
 section before the words do. `order: -1` does it, reset to `0` inside the
-two-column query — without the reset the photo would take column 1 on desktop and
-swap sides. The reveal delays follow the same order: the photo is at `0s` and the
-prose at `0.08s`, so the photo animates first when stacked. On desktop both sit
-side by side, where the stagger is barely visible either way.
+two-column query — without the reset the photo takes column 1 on desktop and
+swaps sides. The reveal delays follow the same order: the photo is at `0s` and
+the prose at `0.08s`, so the photo animates first when stacked. On desktop both
+sit side by side, where the stagger is barely visible either way.
 
 The 0.0186 CLS is **not** from this photo and **not** from the nav. It is the
 Google Fonts fallback→real swap reflowing the hero text; blocking the font
-request takes it to 0. Both faces stay in the layout tree, so the hidden Leo
-face's reflow is most of the score even on the barbuz page. See
-`docs/DESIGN-NOTES.md` → "The cost: font swap and CLS".
+request takes it to 0. See `docs/DESIGN-NOTES.md` → "The cost: font swap and
+CLS".
 
 ## The barbuz cards
 
@@ -549,17 +428,18 @@ the site has two faces without explaining the trick. `press F to flip` (the
 the glyphs (`max-width` 0 → 6rem, so the width eases open). A visitor who has
 crossed over can then see which face they are on and which one they came from —
 the Easter egg is spent, and finding the way back matters more than the trick.
-The labels are `aria-hidden`; the accessible name is unchanged.
+The labels are `aria-hidden`; the accessible name does not depend on them.
 
 The switch widens from ~95px to ~212px when the labels appear, and the Leo bar
-carries four links plus the name, so on a middling screen they no longer fit on
+carries four links plus the name, so on a middling screen they do not fit on
 one row. `.leo-right` therefore wraps: the links drop to a second line rather
 than overflowing (measured clean from 320px to 1440px). The links keep their
 place in the reading order, so no markup changes with it.
 
-The **accessible** words were never gone: the `<button>` keeps `role="switch"`,
-`aria-checked`, and a live `aria-label` (`Switch to Leo` / `Switch to barbuz`).
-Do not add a `title` — the visible labels are the discoverable path now, and a
+The **accessible** words are always present: the `<button>` keeps
+`role="switch"`, `aria-checked`, and a live `aria-label` (`Switch to Leo` /
+`Switch to barbuz`).
+Do not add a `title` — the visible labels are the discoverable path, and a
 tooltip would only repeat them. Styling for it is in `src/app.css` under
 `.switch*`.
 
@@ -585,28 +465,24 @@ The barbuz switch is also **mirrored** (`.face--barbuz .switch`,
 arrangement twice — moon and sun trade sides. The glyphs and the labels are
 counter-mirrored so they stay upright.
 
-After this, the only `html[data-persona]` rule in `src/app.css` is the
-`.flipper` rotation itself. Keep it that way: nothing the switch draws should
-depend on the global persona.
+The only `html[data-persona]` rule in `src/app.css` is the `.flipper` rotation
+itself. Keep it that way: nothing the switch draws should depend on the global
+persona.
 
 ## The Leo nav carries four links, not seven
 
 The Leo bar is the tight one: a name on the left and, on the right, the switch
 plus the links. It carries **About · Experience · Publications · Contact** —
 four landmarks, not one link per section. A nav that mirrors every `h2` is a
-table of contents, and a label must not restate its own heading (the rule that
-reverted "Tools / special tools for special needs"). The dropped sections
-(Core Expertise, Community, Journey) sit beside a kept one, so they are cheap to
-reach.
+table of contents, and a label must not restate its own heading. The dropped
+sections (Core Expertise, Community, Journey) sit beside a kept one, so they are
+cheap to reach.
 
 Four links is also what fits. With the switch's labels showing (§ the persona
 switcher) seven links overflow the bar below ~1010px; four fit, and `.leo-right`
 wraps the links to a second line in the ~565–740px band rather than overflowing.
 Keep the links in the markup's reading order if you edit them — the wrap is CSS
 only, so the order is what the wrap follows.
-
-Rationale and the rejected alternative (moving Community above Publications):
-`docs/COPY-NOTES-LEO.md` § 10e.
 
 ## Section heads: one eyebrow each
 
@@ -615,8 +491,7 @@ rather than a one-off. Apps is `give them a try`, Tools is `niche by design`.
 Both are lowercase labels — the CSS uppercases them, per the label register in
 `docs/VOICE-NOTES.md`.
 
-The eyebrow must not restate its own `h2`. "Tools / special tools for special
-needs" said *tools* twice and was reverted. The heading is the load-bearing part
+The eyebrow must not restate its own `h2`. The heading is the load-bearing part
 (it is the nav label and the section anchor), so when the two collide, rewrite
 the eyebrow.
 
@@ -626,21 +501,17 @@ is fine — it stays left-aligned under the heading with the rule below.
 
 ## The Leo CV sections: Experience, Publications, Community
 
-The Leo face's old "Featured Projects" is gone. It was three cards for work from
-previous employment with **no public link to give**, and a card with a hover glow
-promises a click the page cannot honour. In its place are three CV-style sections,
-all built from `cv_ghignone.tex` in the repo root (the author's real CV).
+Three CV-style sections, all built from `cv_ghignone.tex` in the repo root (the
+author's real CV).
 
 **Order: About · Core Expertise · Experience · Publications · Community ·
-Journey · Contact.** The sections were accreted rather than designed, and read
-as a sequence they did not hold up, so they were reordered to claim → evidence →
-person → invitation. Core Expertise elaborates the hero's claim; the three
-`cv-list` sections then run contiguously; Journey closes the narrative. The nav
-mirrors this. Rationale in `docs/COPY-NOTES-LEO.md` § 10d.
+Journey · Contact.** The sequence is claim → evidence → person → invitation.
+Core Expertise elaborates the hero's claim; the three `cv-list` sections run
+contiguously; Journey closes the narrative. The nav mirrors this.
 
-- **Experience** — `#experience`, after Core Expertise. Three roles. Because there is no
-  link, the words carry the credibility: each entry names the domain and one
-  concrete thing. The CV holds the full history.
+- **Experience** — `#experience`, after Core Expertise. Three roles. Because
+  there is no link, the words carry the credibility: each entry names the domain
+  and one concrete thing. The CV holds the full history.
 - **Publications** — `#publications`, after Experience. Newest first. All
   four full texts are **self-hosted** under `static/papers/` (served at
   `/papers/…`), not linked to the publisher — publisher PDF URLs rot, as the
@@ -649,9 +520,9 @@ mirrors this. Rationale in `docs/COPY-NOTES-LEO.md` § 10d.
   own version (IEEE copyright, not CC BY), flagged by *"· author's version"* on
   that entry's meta line. Never host a publisher's typeset PDF that is not open
   access. The section head links to the author's Google Scholar profile.
-- **Community** — `#community`, after Publications. FOSS4G organising (2024, 2025, both
-  linked) and ON Prime / CSIRO (the ForeSight project, linked). ForeSight lives
-  here, not in Experience.
+- **Community** — `#community`, after Publications. FOSS4G organising (2024,
+  2025, both linked) and ON Prime / CSIRO (the ForeSight project, linked).
+  ForeSight lives here, not in Experience.
 
 Each publication title carries a **`PDF` tag**, not the `↗` external-link
 suffix: the files are ours, served from `/papers/`, so `↗` would say "you are
@@ -662,9 +533,6 @@ Experience and Community share the `cv-list` / `cv-item` / `cv-when` / `cv-body`
 classes and a 6rem year rail; Publications reuses the same shape via `pub-list`.
 The rail collapses to one column under 640px. **No `↗` on an entry that is not a
 link** — the only `↗` in these sections are on the real external links.
-
-The thesis link used to sit on the Reinforcement Learning card; it now lives in
-Publications, and the card carries only its claim.
 
 ## Spelling is Australian English
 
@@ -678,6 +546,3 @@ Two carve-outs, and they matter when editing:
 - **Generated files are not hand-edited.** `brand/tokens.css` and
   `brand/tokens.js` come from `brand/tokens.json`; edit the JSON and run
   `npm run tokens`.
-
-The voice guide's "Current state" note tracks which files still need the pass;
-keep it honest when you apply one.

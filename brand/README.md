@@ -17,7 +17,7 @@ scale and motion — the page and the apps all read from here.
 | `mark.mjs` | yes | The mark's geometry — the `b`, its strokes, and the SVG builders. Shared by the page and the icon generator. |
 | `mark.d.mts` | yes | Types for `mark.mjs`, for the page's import. Keep in step with the real signatures. |
 | `elements.mjs` | yes | The element kit: reusable graphical elements in the mark's grammar. **Frozen and experimental — not shipping.** See below. |
-| `check-elements.mjs` | yes | The kit's rule checker. Hand-run; no longer a CI gate. |
+| `check-elements.mjs` | yes | The kit's rule checker. Hand-run; not a CI gate. |
 | `generate-icons.mjs` | yes | The icon generator. Reads `mark.mjs`, writes the icon set into `static/`. Hand-rolled rasterizer — see the note below. |
 
 ## Usage
@@ -55,12 +55,9 @@ the mark's *grammar* rather than cut from the `b`. The core set is nine —
 `progress` — the elements that name a UI verb.
 
 **Nothing imports it, and no app consumes it.** It is kept as a proof that the
-mark's grammar generates usable UI shapes, not as a shipped asset; it appears
-nowhere in `docs/BRAND-PLAN.md`. Do not polish or extend it on spec. Grow it
-from a real screen that needs an icon, in Phase 4. Seven more shapes were parked
-rather than kept as dead geometry — `corner`, `wedge`, `slash`, `divider`,
-`branch`, `bracket`, `bullet` — and their geometry is recorded in
-`docs/DESIGN-NOTES.md` → "The element kit" for a one-line restore.
+mark's grammar generates usable UI shapes, not as a shipped asset. Do not polish
+or extend it on spec; grow it from a real screen that needs an icon. Shapes that
+named no screen were dropped rather than kept as dead geometry.
 
 The grammar is the three rules, and they are the whole value of the kit:
 
@@ -93,11 +90,10 @@ further — so nothing is clipped at the edges.
 edge's `ref` is off the edge's own line (or the bulge direction is a coin toss),
 the path carries one subpath per run of segments (or disjoint runs get joined),
 the viewBox covers the ink (or the caps are clipped), and a filled element still
-draws its node device. **It is no longer a CI gate** — run it by hand when the
-module is touched. It was removed from the workflow at the freeze, because it
-guarded a module nothing ships; the mark's `icons:check` and `mark:check` still
-gate, since the mark does ship. Reasoning: `docs/DESIGN-NOTES.md` →
-"The element kit".
+draws its node device. **It is not a CI gate** — run it by hand when the module
+is touched. It guards a module nothing ships; the mark's `icons:check` and
+`mark:check` gate because the mark does ship. Reasoning:
+`docs/DESIGN-NOTES.md` → "The element kit".
 
 ## The lockup
 
@@ -149,5 +145,5 @@ Two rules carry the whole brand. Anything added here has to survive both:
 2. **Mono type is the shared thread** — it is the same on both faces.
 
 The reasoning, the measured contrast tables, and the traps to avoid are in
-[`docs/DESIGN-NOTES.md`](../docs/DESIGN-NOTES.md). The plan for spreading this
-to the apps is [`docs/BRAND-PLAN.md`](../docs/BRAND-PLAN.md).
+[`docs/DESIGN-NOTES.md`](../docs/DESIGN-NOTES.md). What each app takes, and the
+rules for changes, is in [`docs/BRAND.md`](../docs/BRAND.md).
