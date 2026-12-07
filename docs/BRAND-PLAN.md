@@ -214,10 +214,3 @@ Phases 1–5 are done. Phase 5 merged on 2026-12-07: the four apps declare their
 cards, and the hub holds the generator, the cards and the two rules the work
 produced (an app page carries no `og:site_name`; the stylus art is permitted fan
 content, not a liability).
-
-Two things sit outside the phases and are still open. The **fan content
-disclaimer** is in staging only ([the-stylus-staging#31](https://github.com/barbuz/the-stylus-staging/pull/31)),
-so `the-stylus` needs the same line on promotion or it disappears. And every app
-URL has already been scraped by Facebook and LinkedIn with no image, so the
-first unfurl after this merge may still show a blank card until each URL is
-re-scraped by hand.

@@ -442,9 +442,7 @@ this is the short version:
 5. **Phase 5** — join the apps up. ✅ done. A consistent top-bar/footer was
    dropped in favour of a shared credits line, with each app keeping its own
    chrome. The shared OG card is the last piece and merged 2026-12-07 into all
-   four apps; the hub holds the generator and the cards. Two follow-ups sit
-   outside the phases: the fan content disclaimer is staging-only, and the app
-   URLs need re-scraping before their unfurls show the new image.
+   four apps; the hub holds the generator and the cards.
 
 The governing rule is **content before layout**: settle the words first, then
 build the layout around them. Do not finalise a layout against placeholder text.
