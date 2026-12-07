@@ -13,10 +13,12 @@ own copies from their own repos.
 
 If an app changes its icon, copy the new file here and run `npm run og`.
 
-**Licensing note:** `the-stylus.png` is Magic: The Gathering card art, which the
-app already serves publicly as its icon. It is copied here for the same purpose,
-but it is not ours to license — if the stylus card ever needs to be clean, that
-icon is the one to replace.
+**Licensing note:** `the-stylus.png` is Magic: The Gathering card art, and the app
+is unofficial fan content. Wizards' Fan Content Policy permits exactly that —
+it answers "Can I create a fan page about your games? And use Wizards' art?" with
+yes — provided the content stays free to access and uses none of their logos or
+trademarks as its own branding. The one obligation the policy adds is a
+disclaimer, and that belongs on the app's own page rather than in this repo.
 
 Three of the four icons already sit on the card's ground: `match-the-gatherer.png`
 has a `#0a0e17` background (exactly the card ground), `digitofono.svg` has
