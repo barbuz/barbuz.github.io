@@ -174,6 +174,11 @@ what the app is: `byom` → *real world maps*, `the stylus` → *for 3CB gurus*.
 `match the gatherer` and `digitofono` carry the name alone, and the block sits
 22px lower so it stays centred without one.
 
+**No `og:site_name` on an app page.** The apps are their own identities, not
+pages of the barbuz site. The credits line is the only brand they share, and
+naming the site `barbuz` claims more than a credit does. The hub does not set it
+either — its `og:title` is the identity.
+
 **The tile question.** Three of the four icons already sit on the ground —
 match's background is exactly `#0a0e17`, digitofono's `#0b0d12`, the stylus's is
 transparent — so there is nothing to drop. byom's icon is a solid `#1d4ed8`
