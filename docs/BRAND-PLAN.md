@@ -181,9 +181,11 @@ and voice, and they are each allowed to look like themselves.
   template and served from the hub: `brand/generate-og.mjs` →
   `static/og/<slug>.png`, night ground, the app's own icon, its name, its
   tagline only where the name does not say what the app is (`byom`,
-  `the stylus`), and the lockup in the corner as the credit. The apps still need
-  to declare `og:image` pointing at those URLs; that wiring is the only part of
-  Phase 5 left.
+  `the stylus`), and the lockup in the corner as the credit. Each app declares
+  it with an absolute `og:image`: [byom#74](https://github.com/barbuz/byom/pull/74),
+  [digitofono#8](https://github.com/barbuz/digitofono/pull/8),
+  [match-the-gatherer#62](https://github.com/barbuz/match-the-gatherer/pull/62),
+  [the-stylus#35](https://github.com/barbuz/the-stylus/pull/35).
 
 **The credits line is for apps with a page.** An extension has no page of its own
 to put one on, and a visible line is the weakest form of provenance — a fork can
