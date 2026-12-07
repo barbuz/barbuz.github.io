@@ -165,7 +165,7 @@ the OS preference before first paint, and persist a manual choice.
 [barbuz/digitofono#6](https://github.com/barbuz/digitofono/pull/6), both merged
 on 2026-11-26. Phase 4 has no open follow-ups.
 
-## Phase 5 — join the apps up
+## Phase 5 — join the apps up ✅
 
 The last step, and a deliberately thin one: the apps already share colour, type
 and voice, and they are each allowed to look like themselves.
@@ -177,12 +177,13 @@ and voice, and they are each allowed to look like themselves.
 - Cross-links: each app's page on the hub, and the hub linked from each app.
   ✅ done from both ends. The four web apps carry the credit in their own chrome;
   the Firefox extension carries it in its manifest instead (decision 5).
-- One shared social/OG image template. ✅ the cards are generated from one
-  template and served from the hub: `brand/generate-og.mjs` →
+- One shared social/OG image template. ✅ merged 2026-12-07. The cards are
+  generated from one template and served from the hub: `brand/generate-og.mjs` →
   `static/og/<slug>.png`, night ground, the app's own icon, its name, its
   tagline only where the name does not say what the app is (`byom`,
   `the stylus`), and the lockup in the corner as the credit. Each app declares
-  it with an absolute `og:image`: [byom#74](https://github.com/barbuz/byom/pull/74),
+  it with an absolute `og:image` and **no `og:site_name`**:
+  [byom#74](https://github.com/barbuz/byom/pull/74),
   [digitofono#8](https://github.com/barbuz/digitofono/pull/8),
   [match-the-gatherer#62](https://github.com/barbuz/match-the-gatherer/pull/62),
   [the-stylus#35](https://github.com/barbuz/the-stylus/pull/35).
@@ -209,6 +210,7 @@ rather than beside it.
 
 Tokens, then the mark, then the copy pass — all on the page. Only then the apps.
 
-Phases 1–4 are done, with no open follow-ups. Phase 5 has one item left: the
-apps declaring `og:image` against the cards now served from `static/og/`. The
-stylus production promotion remains its normal separate release flow.
+Phases 1–5 are done. Phase 5 merged on 2026-12-07: the four apps declare their
+cards, and the hub holds the generator, the cards and the two rules the work
+produced (an app page carries no `og:site_name`; the stylus art is permitted fan
+content, not a liability).
