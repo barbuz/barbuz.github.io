@@ -23,7 +23,9 @@ An app is branded when it takes all of these:
 - **A social card**, served from the hub.
 - **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
   standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
-  `package.json`. The hub is all rights reserved; the apps are not.
+  `package.json`. Add a `NOTICE` excluding the app's icons, the barbuz mark and
+  the vendored tokens. The hub's code is MIT; its content and brand assets are
+  not.
 
 It is **not**:
 
