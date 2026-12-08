@@ -173,9 +173,14 @@ npm run check           # Run TypeScript checks
 npm run check:watch     # Run checks in watch mode
 ```
 
-## 📝 License
+## 📝 Licence
 
-This project is open source and available under the [MIT License](LICENSE).
+© 2026 Leo Ghignone. All rights reserved.
+
+No licence is granted for the site's code, prose, images or brand assets. The
+papers in `static/papers/` are excluded from that statement and keep their own
+licences: three are CC BY 4.0, and the 2023 conference paper is the author's
+version.
 
 ## 🤝 Contributing
 
