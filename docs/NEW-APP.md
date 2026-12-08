@@ -21,6 +21,9 @@ An app is branded when it takes all of these:
 - **The voice** from [`VOICE-NOTES.md`](./VOICE-NOTES.md).
 - **The credits line**: "made by barbuz", linking to the hub.
 - **A social card**, served from the hub.
+- **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
+  standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
+  `package.json`. The hub is all rights reserved; the apps are not.
 
 It is **not**:
 
@@ -276,6 +279,7 @@ lowercase label naming what the app is, not its technology.
   focus ring.
 - The credits link reaches the hub; the icon has no accessible text of its own.
 - `og:image` is absolute and the card exists; `og:site_name` is absent.
+- `LICENSE` exists, `package.json` declares MIT, and the README points at it.
 - App names are lowercase in prose and tags.
 - `npm run build` and the app's tests pass.
 - Check the narrow widths the app supports: the toggle and the credits line
