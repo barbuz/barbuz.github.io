@@ -175,12 +175,10 @@ npm run check:watch     # Run checks in watch mode
 
 ## 📝 Licence
 
-© 2026 Leo Ghignone. All rights reserved.
-
-No licence is granted for the site's code, prose, images or brand assets. The
-papers in `static/papers/` are excluded from that statement and keep their own
-licences: three are CC BY 4.0, and the 2023 conference paper is the author's
-version.
+The code is MIT — see [LICENSE](LICENSE). The licence covers the software, not
+the site's content or brand assets: the prose, the papers, the portrait, the
+fonts, the design tokens and the barbuz mark are excluded. The full list is in
+[NOTICE](NOTICE).
 
 ## 🤝 Contributing
 
