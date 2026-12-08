@@ -2,6 +2,18 @@
 
 A beautiful, modern personal website built with Svelte and TailwindCSS, showcasing Leo Ghignone's expertise in software engineering, geospatial data, machine learning, and large language models.
 
+## Brand and working notes
+
+This site is the source of truth for the barbuz brand, and the docs live in
+[`docs/`](docs/):
+
+- **Applying the brand to another app** — [docs/NEW-APP.md](docs/NEW-APP.md)
+- **The system and its per-app state** — [docs/BRAND.md](docs/BRAND.md)
+- **Palette, type and mark measurements** — [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md)
+- **Copy rules** — [docs/VOICE-NOTES.md](docs/VOICE-NOTES.md)
+- **How this page is built** — [docs/PAGE-NOTES.md](docs/PAGE-NOTES.md)
+- **Repo working notes for agents** — [AGENTS.md](AGENTS.md)
+
 ## 🚀 Features
 
 - **Modern UI Design**: Clean, responsive design with smooth animations

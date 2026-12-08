@@ -7,6 +7,9 @@ The palette and type reasoning is in [DESIGN-NOTES.md](./DESIGN-NOTES.md). The
 wording is in [VOICE-NOTES.md](./VOICE-NOTES.md). The tokens and assets are in
 [`brand/`](../brand/) — see [`brand/README.md`](../brand/README.md).
 
+Turning a draft into an app: [NEW-APP.md](./NEW-APP.md) is the build guide, with
+the bootstrap snippets and the checks.
+
 ## The system
 
 Two personas, one accent hue.
@@ -76,7 +79,7 @@ shared `b` is the hub identity, not an app mark.
 | `match-the-gatherer` | Tokens, type, day/night, credit, OG card | The reference port: full stack, nothing special. |
 | `byom` | Tokens, type, day/night, credit, OG card | Its icon is a solid `#1d4ed8` square. Keep it — that tile is the app's identity, not a container. The OG card carries a tagline. |
 | `digitofono` | Tokens, type, day/night, credit, OG card | Keeps its expressive UI. The OG card is name-only. |
-| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, does not consume the tokens or the shared mark. The OG card carries a tagline. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging; production promotion is its own release. |
+| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. The OG card carries a tagline. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
 | `firefox-data-tracker` | Icons from the shared mark, manifest credit | Not branded UI: Firefox's own palette and type, dark only, no credits line. The credit is in the manifest — `developer` (name + hub URL) and `homepage_url` — which `about:addons` and the AMO listing show. |
 | this hub | Everything | Source of truth. Hosts the tokens, mark, OG cards and papers. |
 
@@ -95,7 +98,7 @@ shared `b` is the hub identity, not an app mark.
   in `static/papers/` are the author's own versions or CC BY. Publisher URLs
   rot, which is why the copies live here.
 - **Pin the basemap to the stable mirror**, never a dated Protomaps build.
-  Details in `AGENTS.md` → "Basemap tiles".
+  Details in [`PAGE-NOTES.md`](./PAGE-NOTES.md) → "The Journey map".
 - **Content before layout.** Settle the words, then build around them. Do not
   finalise a layout against placeholder text.
 - **Labels do not restate their heading.** An eyebrow, nav label or tag must
@@ -104,6 +107,10 @@ shared `b` is the hub identity, not an app mark.
 - **Australian English**, except identifiers and generated files.
 
 ## Adding an app
+
+The full brief is [NEW-APP.md](./NEW-APP.md): reading path, bootstrap snippets,
+credits line, the cross-repo card steps and the acceptance checks. The short
+version:
 
 1. Copy the tokens in as a vendored file with a source header.
 2. Apply the type stack, or record why the app opts out.
