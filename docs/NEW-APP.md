@@ -279,7 +279,8 @@ lowercase label naming what the app is, not its technology.
   focus ring.
 - The credits link reaches the hub; the icon has no accessible text of its own.
 - `og:image` is absolute and the card exists; `og:site_name` is absent.
-- `LICENSE` exists, `package.json` declares MIT, and the README points at it.
+- `LICENSE` exists, `package.json` declares MIT, the README points at it, and
+  `NOTICE` lists the brand assets the licence excludes.
 - App names are lowercase in prose and tags.
 - `npm run build` and the app's tests pass.
 - Check the narrow widths the app supports: the toggle and the credits line

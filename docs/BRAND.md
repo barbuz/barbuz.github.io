@@ -68,8 +68,9 @@ npm run og:check        # CI: fail on drift
 - The **credits line**: "made by barbuz", linking to the hub. Placement is the
   app's own call.
 - An OG card served from the hub (`static/og/<slug>.png`).
-- An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The hub
-  is all rights reserved; the apps are not.
+- An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
+  are MIT; the hub's code is MIT too, but its content and brand assets are
+  excluded in `NOTICE`.
 
 **Not shared:** layout, chrome, and icons. Each app keeps its own icon — the
 shared `b` is the hub identity, not an app mark.
