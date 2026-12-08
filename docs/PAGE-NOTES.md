@@ -295,8 +295,7 @@ is fine; it stays left-aligned under the heading with the rule below.
 
 ## The Leo CV sections: Experience, Publications, Community
 
-Three CV-style sections, all built from `cv_ghignone.tex` in the repo root (the
-author's real CV).
+Three CV-style sections, all built from the author's CV.
 
 **Order: About · Core Expertise · Experience · Publications · Community ·
 Journey · Contact.** The sequence is claim → evidence → person → invitation.
