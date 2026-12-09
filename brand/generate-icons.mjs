@@ -13,7 +13,7 @@
  *   icon-192.png             manifest
  *   icon-512.png             manifest
  *   icon-maskable-512.png    manifest, safe-zone padded for Android masks
- *   og.png                   1200x630 social card, the mark alone
+ *   og.png                   1200x630 social card, mark + wordmark
  *   logo-checkout.png        lockup on night, for the Stripe payment page
  *
  * There is no SVG rasterizer in the toolchain, and adding one would mean a
@@ -33,7 +33,6 @@ import {
   markStrokes,
   markSvg,
   markFit,
-  bounds,
   lockup,
   splitAccent,
   segPoints,
@@ -343,36 +342,31 @@ function markAlone(size, { ink = ACCENT, inset = FAVICON_INSET, nodes = true } =
 }
 
 /**
- * The social card: night ground, the mark centred.
+ * The social card: night ground, the lockup centred.
  *
- * The mark alone — the b is the whole identity, so there is no wordmark to
- * draw beside it. It is tall and narrow (60×102), so it is sized by height and
- * centred.
+ * The lockup is the mark followed by "arbuz" — the mark is the b, so setting
+ * the full name would draw it twice. See `lockup()` in mark.mjs.
  */
 function ogCard(w = 1200, h = 630) {
-  const box = bounds(markStrokes(), MARK.stroke);
+  const lk = lockup('barbuz');
 
-  const targetH = 300;
-  const scale = targetH / box.h;
-  const tx = (w - box.w * scale) / 2 - box.x * scale;
-  const ty = (h - box.h * scale) / 2 - box.y * scale;
+  // One scale for the pair, so the mark and the letters keep their relative
+  // sizes; it is the block, not the mark, that is sized to the card.
+  const targetH = 216;
+  const scale = targetH / lk.box.h;
+  const tx = (w - lk.box.w * scale) / 2 - lk.box.x * scale;
+  const ty = (h - lk.box.h * scale) / 2 - lk.box.y * scale;
 
   return rasterize(w, h, [
     { type: 'roundRect', size: w, radius: 0, color: hex(NIGHT) },
-    {
-      type: 'strokes',
-      polylines: markStrokes().map((s) => segPoints(s, 48)),
-      halfWidth: MARK.stroke / 2,
-      color: hex(ACCENT),
-      transform: [tx, ty, scale]
-    },
-    ...nodeLayers(markStrokes(), MARK.stroke, ACCENT, [tx, ty, scale], NIGHT)
+    ...lockupLayers(lk, [tx, ty, scale])
   ]);
 }
 
 /**
  * The lockup's layers at a given transform: the mark, the word, and both node
- * devices. Used by the checkout logo, which needs the word beside the mark.
+ * devices. Shared by the social card and the checkout logo so the two cannot
+ * drift apart.
  */
 function lockupLayers(lk, transform) {
   const [tx, ty, scale] = transform;

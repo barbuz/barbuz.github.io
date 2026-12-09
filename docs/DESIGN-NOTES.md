@@ -403,9 +403,9 @@ survives the smallest size it will ever be asked to work at.
 
 ### The lockup: the mark is the first `b`
 
-Where the mark and the name sit together — the nav wordmark and the checkout
-logo — the mark **stands in for the first `b`**, and the word beside it is
-`arbuz`:
+Where the mark and the name sit together — the hub's social card, the nav
+wordmark and the checkout logo — the mark **stands in for the first `b`**, and
+the word beside it is `arbuz`:
 
 ```
    [mark]  arbuz        ✅  the mark IS the b
@@ -554,7 +554,7 @@ raising if the mark were ever rendered very large.
 | `static/apple-touch-icon.png` | 180, opaque |
 | `static/icon-192.png`, `icon-512.png` | manifest, tile form |
 | `static/icon-maskable-512.png` | manifest, padded for Android masks |
-| `static/og.png` | 1200×630 social card, the mark alone |
+| `static/og.png` | 1200×630 social card, the lockup (mark + `arbuz`) |
 | `static/logo-checkout.png` | 512², the lockup on night, for the Stripe payment page |
 
 All of them carry the node device, at every size. The device is legible from
