@@ -5,9 +5,7 @@ spine and then diverges on one axis: **sentence length**. That is the whole
 trick. barbuz is the same ideas said short; Leo is the same ideas said with
 their connective tissue left in.
 
-This is the reference the copy pass is written against (Phase 3 of
-[BRAND-PLAN.md](./BRAND-PLAN.md)), and the reference the apps inherit in
-Phase 4.
+This is the reference for every piece of copy, on the hub and in the apps.
 
 ---
 
@@ -45,8 +43,8 @@ Short, direct, pragmatic, dry. A joke on some occasions.
   name itself (`barbuz`, `byom`, `digitofono`, `the stylus`). **Prose is normal
   sentence case**, because lowercase prose reads as a gimmick and costs
   legibility at paragraph length. Proper names and acronyms keep their case
-  inside a lowercase label: `daily game` and `for 3CB gurus` are lowercase,
-  `Web Audio` and `PWA` are not, because they are names.
+  inside a lowercase label: `for 3CB gurus` is lowercase, while `MTG daily
+  game` keeps the acronym's capitals because it is a name.
 - **The joke.** **No fixed budget — a joke goes in only when it fits.** The
   constraints that remain are about placement, not count: at the end of a
   thought, never carrying meaning, and never in a hero headline, button label,
@@ -56,7 +54,7 @@ Short, direct, pragmatic, dry. A joke on some occasions.
 - **Never.** Exclamation marks. "Passionate". Superlatives. Anything that
   sounds like a pitch.
 
-Worked example — the hero, currently:
+Worked example — the hero:
 
 > I build small, sharp tools that do one thing well. Mostly for the web, mostly
 > offline-first, always made to be picked up in one hand.
@@ -90,9 +88,9 @@ Worked example:
 > where it earns its place, and run LLMs locally or in the cloud, whichever fits
 > the project.
 
-The concrete half is good — it names the formats. An earlier version
-of the first half was the problem: "passionate", "robust, scalable solutions" and
-"advanced" are all filler by rule 1. The fix was to cut them, not to reword them.
+The concrete half is good — it names the formats. The abstract half is the
+trap: "passionate", "robust, scalable solutions" and "advanced" are all filler
+by rule 1. Cut them; do not reword them.
 
 ---
 
@@ -108,6 +106,9 @@ Shared across both registers.
 | Buttons | Sentence case, no full stop (`Get in touch`) |
 | Headings | **Title Case on the Leo face** (`Core Expertise`, `Get in Touch`). barbuz headings are single words, so the split rarely shows — where it does, the label rule above applies |
 | App names | Always lowercase, even mid-sentence (`byom`, `match the gatherer`) |
+| Card tags | Name what the app is, not the technology (`real world maps`, not `PWA`). Lowercase label |
+| Nav labels | Landmarks, not one link per heading. A label must not restate its own heading |
+| Acronyms | Spell out for a broad audience, abbreviate for a specialist one (`Magic: The Gathering` on match the gatherer, `MTG` on the stylus) |
 | Em dash | Spaced, `—`, for an aside. Not a hyphen, not an en dash |
 | Ellipsis | Only for a trailing thought, never for suspense |
 | Numbers | Numerals (`3 Card Blind`), except at the start of a sentence |
@@ -139,38 +140,17 @@ Two carve-outs, both deliberate:
   `brand/tokens.js` come from `brand/tokens.json`; fix the JSON and run
   `npm run tokens`.
 
-**Current state — spelling applied.** The spelling half of the copy pass is
-done: `src/lib/LeoFace.svelte` no longer has `cloud-optimized` (it was in the
-About prose and the Geospatial card; both are now `-ised`), `README.md` has
-`Optimised` and `Customising`, and `JourneyMap.svelte` has `Normalise` and
-`Initialise` in its comments. Identifiers were left alone.
-
-**Leo face — complete.** The Leo face's wording has had its About pass: the
-prose no longer opens "I'm a passionate software engineer" and no longer builds
-"robust, scalable solutions" — the exact filler the worked example above deletes
-— and the hero's "Full-stack engineer with a PhD" line stands. The Leo face's
-dropped **Featured Projects** (open decision 4 in BRAND-PLAN) is **resolved**: it
-became the **Experience** list, with a **Community** and a **Publications**
-section beside it, all built from the author's CV. See `COPY-NOTES-LEO.md`
-§ 10a–10c. The Leo nav was also trimmed from seven section links to four
-landmarks (§ 10e). Nothing remains open on the Leo face.
+**Spelling is applied.** `src/lib/LeoFace.svelte`, `README.md` and the
+`JourneyMap.svelte` comments are clean; identifiers were left alone.
 
 ---
 
 ## Decisions
 
-Settled:
-
 1. **Spelling** — Australian English. See above.
-2. **Heading case** — Title Case on the Leo face; barbuz keeps lowercase
-   labels.
+2. **Heading case** — Title Case throughout the Leo face, including labels and
+   headings; barbuz keeps lowercase labels. The split is deliberate.
 3. **Joke budget** — no fixed budget. A joke goes in only when it fits.
-
-Still open, and they belong to the copy pass rather than the guide:
-
-4. **Does Leo ever go lowercase?** The faces differ in case *within* labels
-   (barbuz lowercase, Leo Title Case). Keeping that split is a deliberate
-   signal; it should just be a decision rather than a leftover.
 
 ## Checklist for any new copy
 

@@ -2,12 +2,11 @@
  * The barbuz element kit — reusable graphical elements in the mark's style.
  *
  * **Frozen, experimental, not shipping.** Nothing imports this module and no
- * app consumes it yet. It is kept as a proof that the mark's grammar generates
+ * app consumes it. It is kept as a proof that the mark's grammar generates
  * usable UI shapes, not as a shipped asset. The catalogue below is the core set
- * — the elements with a real UI verb — and the rest were parked (see
- * docs/DESIGN-NOTES.md → "The element kit", which lists them). Do not polish or
- * extend this module on spec: grow it from a real screen that needs an icon, in
- * Phase 4, and add back only what that screen asks for.
+ * — the elements with a real UI verb. Do not polish or extend this module on
+ * spec: grow it from a real screen that needs an icon, and add back only what
+ * that screen asks for.
  *
  * These are not pieces of the `b`. They are the mark's *grammar* applied to
  * other shapes, so a project can build UI that reads as barbuz without
