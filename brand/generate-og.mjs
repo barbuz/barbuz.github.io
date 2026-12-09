@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import { lockupSvg } from './mark.mjs';
+import { markSvg } from './mark.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -44,7 +44,7 @@ const APPS = [
 
 const ICON = 188;
 const ICON_RADIUS = 42;
-const LOCKUP_WIDTH = 132;
+const MARK_HEIGHT = 132;
 
 function rasterize(svg, width) {
   return new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { fontFiles: FONTS, loadSystemFonts: false } })
@@ -60,24 +60,24 @@ function iconDataUri(file) {
   return `data:image/png;base64,${png.toString('base64')}`;
 }
 
-function lockup() {
-  const svg = lockupSvg({ nodes: true });
+function mark() {
+  const svg = markSvg({ nodes: true });
   const viewBox = svg.match(/viewBox="([^"]+)"/)[1];
   const inner = svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
-  const height = (LOCKUP_WIDTH * 111.273) / 355.455;
-  return { viewBox, inner, height };
+  const [, , vbW, vbH] = viewBox.split(/\s+/).map(Number);
+  return { viewBox, inner, width: (MARK_HEIGHT * vbW) / vbH, height: MARK_HEIGHT };
 }
 
 function card(app, iconUri) {
-  const { viewBox, inner, height } = lockup();
+  const { viewBox, inner, width, height } = mark();
   const hasTagline = Boolean(app.tagline);
   // Without a tagline the block sits lower, so the icon and the name stay centred.
   const top = hasTagline ? 118 : 140;
   const nameY = hasTagline ? 392 : 414;
   const taglineY = 434;
   const iconX = (W - ICON) / 2;
-  const lockupX = W - 64 - LOCKUP_WIDTH;
-  const lockupY = H - 64 - height;
+  const markX = W - 64 - width;
+  const markY = H - 64 - height;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
@@ -100,7 +100,7 @@ function card(app, iconUri) {
         font-size="20" letter-spacing="2" fill="${MUTED}">${app.tagline}</text>`
       : ''
   }
-  <svg x="${lockupX}" y="${lockupY}" width="${LOCKUP_WIDTH}" height="${height}" viewBox="${viewBox}">${inner}</svg>
+  <svg x="${markX}" y="${markY}" width="${width}" height="${height}" viewBox="${viewBox}">${inner}</svg>
 </svg>`;
 }
 

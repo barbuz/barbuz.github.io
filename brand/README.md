@@ -63,8 +63,8 @@ because resvg does not instance variable axes and would otherwise render at the
 default weight.
 
 **The template:** night ground, a 13% accent glow, the app's icon at 188px with
-a 42px radius, the name in Bricolage 800 at 56px, and the lockup at 132px in the
-bottom-right corner as the credit.
+a 42px radius, the name in Bricolage 800 at 56px, and the b mark at 132px tall
+in the bottom-right corner as the credit.
 
 **The tagline is not universal.** It appears only where the name does not say
 what the app is: `byom` → *real world maps*, `the stylus` → *for 3CB gurus*.
@@ -84,7 +84,7 @@ commit `static/og/<slug>.png`; then point the app's `og:image` at
 `https://barbuz.github.io/og/<slug>.png`. The app cannot generate its own card.
 
 **No `og:site_name` on an app page.** The apps are their own identities. The
-credit is the lockup on the card and the line in the app; naming the site claims
+credit is the mark on the card and the line in the app; naming the site claims
 more than a credit does.
 
 ## The element kit (frozen, experimental — not shipping)

@@ -403,8 +403,9 @@ survives the smallest size it will ever be asked to work at.
 
 ### The lockup: the mark is the first `b`
 
-Where the mark and the name sit together — the social card today — the mark
-**stands in for the first `b`**, and the word beside it is `arbuz`:
+Where the mark and the name sit together — the hub's social card, the nav
+wordmark and the checkout logo — the mark **stands in for the first `b`**, and
+the word beside it is `arbuz`:
 
 ```
    [mark]  arbuz        ✅  the mark IS the b
