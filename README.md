@@ -173,9 +173,12 @@ npm run check           # Run TypeScript checks
 npm run check:watch     # Run checks in watch mode
 ```
 
-## 📝 License
+## 📝 Licence
 
-This project is open source and available under the [MIT License](LICENSE).
+The code is MIT — see [LICENSE](LICENSE). The licence covers the software, not
+the site's content or brand assets: the prose, the papers, the portrait, the
+fonts, the design tokens and the barbuz mark are excluded. The full list is in
+[NOTICE](NOTICE).
 
 ## 🤝 Contributing
 

@@ -1,0 +1,26 @@
+The MIT licence in LICENSE covers this repository's software: the SvelteKit
+application in src/, the scripts in scripts/ and brand/*.mjs, the type
+declaration in brand/mark.d.mts, the build and CI configuration, and the static
+configuration files needed to run the site (static/mapstyle.json,
+static/site.webmanifest, static/robots.txt).
+
+It does not cover:
+
+- The written content. The site's copy, wherever it lives (including strings in
+  src/), and every Markdown document (README.md, AGENTS.md, docs/,
+  brand/README.md, brand/app-icons/README.md) are all rights reserved.
+- The images and brand assets in static/: the portrait
+  (static/leo-ghignone.*), the social cards (static/og/, static/og.png), the
+  favicons and icons, and static/logo-checkout.png.
+- The papers in static/papers/. They keep their own licences: three are CC BY
+  4.0, and the 2023 conference paper is the author's version under IEEE
+  copyright.
+- The country outlines in static/geo/, which are public-domain Natural Earth
+  data.
+- The design tokens in brand/tokens.json and the generated brand/tokens.css and
+  brand/tokens.js.
+- The fonts in brand/fonts/, which are under the SIL Open Font License 1.1.
+- The app icons in brand/app-icons/, which belong to their apps. The stylus icon
+  is Wizards fan content.
+- The barbuz name and mark. brand/mark.mjs is MIT as code, but the mark it draws
+  is not licensed for use as a mark.
