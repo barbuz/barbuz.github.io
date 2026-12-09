@@ -19,7 +19,7 @@ Two personas, one accent hue.
 | Ground | night `#0A0E17` | day `#FAF8F3` |
 | Temperature | cool | warm |
 | Accent | `#3D7BFF` | `#1D4ED8` |
-| Type | Bricolage Grotesque 800 | Instrument Serif over Instrument Sans |
+| Type | Exo 2 800 | Instrument Serif over Instrument Sans |
 | Where | `/` (default) | `?leo` |
 
 Shared: JetBrains Mono, the four-point mark, Australian English.

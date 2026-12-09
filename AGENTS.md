@@ -73,7 +73,7 @@ The palette is generated from `brand/tokens.json` into `brand/tokens.css`
 the generated files, and run `npm run tokens`. CI runs `npm run tokens:check`
 and fails on drift. Details: `brand/README.md`.
 
-**Type does the split the palette cannot.** barbuz is Bricolage Grotesque at 800;
+**Type does the split the palette cannot.** barbuz is Exo 2 at 800;
 Leo is Instrument Serif over Instrument Sans, with `--font-display-weight: 400`
 because that serif ships one weight only. JetBrains Mono is shared and is what
 makes the faces read as one site. Do not add a second serif or a bold Leo

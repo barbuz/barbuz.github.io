@@ -124,7 +124,7 @@ a border, so it is held below the 3:1 non-text threshold on purpose.
 
 | Face | Display | Body | Mono |
 |---|---|---|---|
-| barbuz | Bricolage Grotesque (800) | Bricolage Grotesque | JetBrains Mono |
+| barbuz | Exo 2 (800) | Exo 2 | JetBrains Mono |
 | Leo | Instrument Serif | Instrument Sans | JetBrains Mono |
 
 Mono is shared deliberately — it is the thread that makes the two faces read as
@@ -136,11 +136,11 @@ The type carries more of the split than the palette does. The palette is held to
 one accent hue at two lightnesses and two temperatures, so it cannot make the
 faces feel very different on its own. The letterforms do the rest.
 
-**Night is a grotesque, day is a serif.** barbuz is Bricolage Grotesque at 800:
-tight, geometric, cool, the same temperature as the night face. Leo is a serif —
+**Night is a squared sans, day is a serif.** barbuz is Exo 2 at 800:
+squared, geometric, cool, the same temperature as the night face. Leo is a serif —
 the oldest signal of a human hand in typography — over a sans body, which is the
 typographic form of the Leo register in `VOICE-NOTES.md`: a competent colleague
-explaining their work, warm rather than formal. An 800 grotesque reads like a
+explaining their work, warm rather than formal. An 800 squared sans reads like a
 sign; a serif at 400 reads like a person writing.
 
 **Instrument Serif and Instrument Sans are a designed pair, not two fonts that
@@ -162,7 +162,7 @@ the other — the proportions match even where the letterforms do not.
 accepted deliberately: the serif can only ever be a display face, never body
 copy, and it is used that way (`--font-body` is Instrument Sans). It also gives
 the hero its one flourish: `Turning hard data into <em>useful things</em>` is set
-in the serif's **true italic**, which has calligraphic contrast. A grotesque's
+in the serif's **true italic**, which has calligraphic contrast. A sans's
 oblique at that size just looks slanted.
 
 ### The cost: font swap and CLS

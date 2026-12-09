@@ -8,7 +8,7 @@ export const color = {
 };
 
 export const font = {
-  barbuz: { display: "'Bricolage Grotesque', system-ui, sans-serif", body: "'Bricolage Grotesque', system-ui, sans-serif", displayWeight: "800" },
+  barbuz: { display: "'Exo 2', system-ui, sans-serif", body: "'Exo 2', system-ui, sans-serif", displayWeight: "800" },
   leo: { display: "'Instrument Serif', Georgia, serif", body: "'Instrument Sans', system-ui, sans-serif", displayWeight: "400" },
   mono: "'JetBrains Mono', ui-monospace, monospace",
 };

@@ -26,7 +26,7 @@ const MUTED = '#8a94aa';
 const ACCENT = '#3d7bff';
 
 const FONTS = [
-  join(HERE, 'fonts', 'BricolageGrotesque-800.ttf'),
+  join(HERE, 'fonts', 'Exo2-800.ttf'),
   join(HERE, 'fonts', 'JetBrainsMono-400.ttf'),
 ];
 
@@ -92,7 +92,7 @@ function card(app, iconUri) {
   <rect width="${W}" height="${H}" fill="${BG}"/>
   <circle cx="${W / 2}" cy="296" r="380" fill="url(#glow)"/>
   <image href="${iconUri}" x="${iconX}" y="${top}" width="${ICON}" height="${ICON}" clip-path="url(#icon)"/>
-  <text x="${W / 2}" y="${nameY}" text-anchor="middle" font-family="Bricolage Grotesque"
+  <text x="${W / 2}" y="${nameY}" text-anchor="middle" font-family="Exo 2"
         font-weight="800" font-size="56" letter-spacing="-1.1" fill="${INK}">${app.name}</text>
   ${
     hasTagline

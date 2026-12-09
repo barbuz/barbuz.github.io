@@ -86,12 +86,12 @@ The tokens name the families; the app loads them. Use Google Fonts with
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Exo+2:wght@100..900&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
   rel="stylesheet"
 />
 ```
 
-Include only the families the app can show: a barbuz-only app needs Bricolage
+Include only the families the app can show: a barbuz-only app needs Exo 2
 and JetBrains Mono; a Leo-only app needs Instrument Serif, Instrument Sans and
 JetBrains Mono; an app with a day/night switch needs both.
 

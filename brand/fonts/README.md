@@ -6,11 +6,11 @@ files on disk. These two are the only weights the cards use.
 
 | File | Family | Weight | Source |
 |---|---|---|---|
-| `BricolageGrotesque-800.ttf` | Bricolage Grotesque | 800 | Google Fonts |
+| `Exo2-800.ttf` | Exo 2 | 800 | Google Fonts |
 | `JetBrainsMono-400.ttf` | JetBrains Mono | 400 | Google Fonts |
 
 Both are licensed under the SIL Open Font License 1.1; the licence texts sit
-beside them as `OFL-BricolageGrotesque.txt` and `OFL-JetBrainsMono.txt`.
+beside them as `OFL-Exo2.txt` and `OFL-JetBrainsMono.txt`.
 
 These are **static instances** of the requested weights, not the variable fonts:
 resvg does not instance variable axes, so the card would render at the default

@@ -63,7 +63,7 @@ because resvg does not instance variable axes and would otherwise render at the
 default weight.
 
 **The template:** night ground, a 13% accent glow, the app's icon at 188px with
-a 42px radius, the name in Bricolage 800 at 56px, and the b mark at 132px tall
+a 42px radius, the name in Exo 2 800 at 56px, and the b mark at 132px tall
 in the bottom-right corner as the credit.
 
 **The tagline is not universal.** It appears only where the name does not say
