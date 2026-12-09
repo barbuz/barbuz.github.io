@@ -230,7 +230,7 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta property="og:image" content="https://barbuz.github.io/og/yourapp.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The yourapp app icon on a dark background, with the barbuz wordmark in the corner." />
+<meta property="og:image:alt" content="The yourapp app icon on a dark background, with the barbuz mark in the corner." />
 <meta name="twitter:card" content="summary_large_image" />
 ```
 
