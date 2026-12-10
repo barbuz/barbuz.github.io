@@ -19,7 +19,7 @@ An app is branded when it takes all of these:
 - **Day/night**, resolved before first paint and persisted when chosen (or a
   recorded fixed theme).
 - **The voice** from [`VOICE-NOTES.md`](./VOICE-NOTES.md).
-- **The credits line**: "made by barbuz", linking to the hub.
+- **The credits line**: "made by" followed by the lockup, linking to the hub.
 - **A social card**, served from the hub.
 - **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
   standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
@@ -196,10 +196,36 @@ Every app with a page carries this, wherever its own layout puts it:
 
 ```html
 <a href="https://barbuz.github.io" aria-label="made by barbuz">
-  <img src="barbuz-mark.svg" alt="" />
-  <span>made by <strong>barbuz</strong></span>
+  <span>made by</span>
+  <span class="credit-lockup" aria-hidden="true"><!-- lockupSvg() --></span>
 </a>
 ```
+
+The wordmark is the **lockup**, not the standalone mark plus text: the mark is
+the first `b`, so drawing both would give two. Generate it from
+`lockupSvg({ ink: 'currentColor', accent: 'var(--accent)' })` in
+`brand/mark.mjs`, and inline the SVG. Inlining is what lets the word take the
+page's text colour and the accent take the face's accent. Keep the anchor's
+`aria-label` and mark the SVG `aria-hidden="true"`; the lockup is the visible
+form of the name, not a second accessible name.
+
+Baseline-align it with the surrounding credit text:
+
+```css
+.credit-line { display: flex; align-items: baseline; }
+.credit-lockup { display: inline-flex; align-items: center; color: var(--text); }
+.credit-lockup svg {
+  display: block;
+  width: auto;
+  height: 20px;
+  /* The stroke overshoots the viewBox bottom; lift the visible ink onto the
+     text baseline. */
+  transform: translateY(calc(20px * 0.0686));
+}
+```
+
+In Svelte, an SVG inserted with `{@html}` does not get the component's scope
+class; write the size rule as `.credit-lockup :global(svg)`.
 
 The source link and the tip link usually sit beside it, separated by `·`:
 
@@ -209,13 +235,14 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <a href="https://donate.stripe.com/9B6eVd1madcF8Dt8yp1gs00">leave a tip <span aria-hidden="true">↗</span></a>
 ```
 
-- The mark is the same asset in every app: `barbuz-mark.svg`, copied into
-  `public/` (or `images/`). All existing copies are byte-identical; copy one
-  rather than regenerating it. It is the mark with the node device, drawn in the
-  accent; `markSvg()` in `brand/mark.mjs` is the geometry behind it.
+- The lockup is generated, not a copied asset. `lockupSvg()` in
+  `brand/mark.mjs` is the source; pass `ink: 'currentColor'` and
+  `accent: 'var(--accent)'` so it follows the face. The standalone
+  `barbuz-mark.svg` remains the icon/mark asset (favicons, app icons, the
+  manifest); it is not the credit.
 - Style the line in the mono font, muted, small. Where it sits is the app's call.
-- Use the app's base URL for the local mark (`import.meta.env.BASE_URL` in Vite)
-  so a subpath deploy resolves it. The hub link is absolute.
+- The lockup is inline, so there is no base URL to resolve. The hub link is
+  absolute.
 - An extension with no page uses its manifest instead: `developer`
   (`{ name: "barbuz", url: "https://barbuz.github.io" }`) and `homepage_url`.
   `about:addons` and the store listing show both.

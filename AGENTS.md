@@ -218,10 +218,11 @@ choreography and the vendored country outlines are in
   face being left, so it must not survive the turn.
 - The two footers share one shape: name · `github.com/barbuz` · year.
 - **The apps share a credits line, not a layout.** Every app with a page carries
-  "made by barbuz" linking to the hub; where it sits is the app's own call. Each
-  app keeps its own chrome and identity. The Firefox extension is the exception:
-  no line in the UI, because a line there proves nothing a fork could not copy;
-  its `developer` and `homepage_url` manifest fields carry the credit instead.
+  the lockup credit ("made by" followed by the lockup) linking to the hub; where
+  it sits is the app's own call. Each app keeps its own chrome and identity. The
+  Firefox extension is the exception: no line in the UI, because a line there
+  proves nothing a fork could not copy; its `developer` and `homepage_url`
+  manifest fields carry the credit instead.
 - State lives in `src/lib/persona.svelte.ts` (`$state` runes), shared by the
   toggle and the flip shell.
 - `JourneyMap.svelte` is imported in the browser only: MapLibre touches

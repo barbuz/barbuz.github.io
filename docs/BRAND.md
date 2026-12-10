@@ -65,8 +65,8 @@ npm run og:check        # CI: fail on drift
 - Day/night, resolved from a stored choice or the OS preference before first
   paint, and persisted when chosen manually.
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
-- The **credits line**: "made by barbuz", linking to the hub. Placement is the
-  app's own call.
+- The **credits line**: "made by" followed by the lockup, linking to the hub.
+  Placement is the app's own call.
 - A social image served from the hub: the square `static/og/icons/<slug>.png`
   for a compact embed (all current apps), or the 1200×630
   `static/og/<slug>.png` for a large card.
@@ -90,10 +90,10 @@ shared `b` is the hub identity, not an app mark.
 
 ## Rules that are easy to break
 
-- **A credits line, not a shared layout.** Every app with a page carries "made
-  by barbuz" linking to the hub. Where it sits is the app's call; each app keeps
-  its own chrome and identity. An extension has no page to put a line on, so it
-  uses its manifest instead.
+- **A credits line, not a shared layout.** Every app with a page carries the
+  lockup credit — "made by" followed by the lockup — linking to the hub. Where
+  it sits is the app's call; each app keeps its own chrome and identity. An
+  extension has no page to put a line on, so it uses its manifest instead.
 - **No `og:site_name` on an app page.** The apps are their own identities. The
   credits line is the only brand they share; naming the site claims more than a
   credit does. The hub does not set it either — its `og:title` is the identity.
