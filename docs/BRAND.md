@@ -43,7 +43,7 @@ The rules a new colour or component has to survive:
 | `brand/tokens.css`, `brand/tokens.js` | Generated. Never hand-edit. |
 | `brand/mark.mjs` | The mark's geometry and the SVG builders. |
 | `brand/generate-icons.mjs` | Rasterizes the mark into the favicon and icon set. |
-| `brand/generate-og.mjs` | Builds `static/og/<slug>.png` from the card template. |
+| `brand/generate-og.mjs` | Builds `static/og/<slug>.png` and the square `static/og/icons/<slug>.png` from the card template. |
 | `brand/app-icons/` | Copies of each app's own icon, used by the OG generator. |
 | `static/papers/` | The Leo face's publications, self-hosted. |
 
@@ -67,7 +67,8 @@ npm run og:check        # CI: fail on drift
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by barbuz", linking to the hub. Placement is the
   app's own call.
-- An OG card served from the hub (`static/og/<slug>.png`).
+- An OG card served from the hub (`static/og/<slug>.png`), with a square
+  `static/og/icons/<slug>.png` for apps that want a compact embed.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.

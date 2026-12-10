@@ -1,12 +1,15 @@
 /**
- * Generates the social cards in static/og/, one per app.
+ * Generates the social images in static/og/, one pair per app:
+ *
+ *   <slug>.png        1200x630 card, for large embeds
+ *   icons/<slug>.png  512x512 icon, for compact embeds (Discord thumbnails)
  *
  * The mark is stroked geometry and is rasterized by generate-icons.mjs; a card
  * also carries an app icon (PNG or SVG) and, for some apps, type. That is past
  * what the hand-rolled rasterizer can do, so this uses resvg.
  *
- *   npm run og          write the cards
- *   npm run og:check    fail if the committed cards are stale
+ *   npm run og          write the images
+ *   npm run og:check    fail if the committed images are stale
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +48,12 @@ const APPS = [
 const ICON = 188;
 const ICON_RADIUS = 42;
 const MARK_HEIGHT = 132;
+
+// The compact image: the app icon on the card ground, square, so Discord can
+// show it as a thumbnail without cropping the 1200x630 card.
+const SQUARE = 512;
+const SQUARE_ICON = 384;
+const SQUARE_RADIUS = (SQUARE_ICON * ICON_RADIUS) / ICON;
 
 function rasterize(svg, width) {
   return new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { fontFiles: FONTS, loadSystemFonts: false } })
@@ -105,25 +114,48 @@ function card(app, iconUri) {
 }
 
 const check = process.argv.includes('--check');
-mkdirSync(OUT, { recursive: true });
+const ICONS = join(OUT, 'icons');
+if (!check) {
+  mkdirSync(OUT, { recursive: true });
+  mkdirSync(ICONS, { recursive: true });
+}
+
+function iconImage(iconUri) {
+  const inset = (SQUARE - SQUARE_ICON) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SQUARE}" height="${SQUARE}" viewBox="0 0 ${SQUARE} ${SQUARE}">
+  <defs>
+    <clipPath id="icon">
+      <rect x="${inset}" y="${inset}" width="${SQUARE_ICON}" height="${SQUARE_ICON}" rx="${SQUARE_RADIUS}"/>
+    </clipPath>
+  </defs>
+  <rect width="${SQUARE}" height="${SQUARE}" fill="${BG}"/>
+  <image href="${iconUri}" x="${inset}" y="${inset}" width="${SQUARE_ICON}" height="${SQUARE_ICON}" clip-path="url(#icon)"/>
+</svg>`;
+}
 
 let stale = 0;
 for (const app of APPS) {
-  const png = rasterize(card(app, iconDataUri(app.icon)), W);
-  const target = join(OUT, `${app.slug}.png`);
-  let current = null;
-  try {
-    current = readFileSync(target);
-  } catch {}
-  if (current && current.equals(png)) continue;
-  if (check) {
-    console.error(`static/og/${app.slug}.png is stale — run \`npm run og\``);
-    stale++;
-  } else {
-    writeFileSync(target, png);
-    console.log(`wrote static/og/${app.slug}.png  (${png.length} bytes)`);
+  const iconUri = iconDataUri(app.icon);
+  const images = [
+    [join(OUT, `${app.slug}.png`), rasterize(card(app, iconUri), W)],
+    [join(ICONS, `${app.slug}.png`), rasterize(iconImage(iconUri), SQUARE)],
+  ];
+
+  for (const [target, png] of images) {
+    let current = null;
+    try {
+      current = readFileSync(target);
+    } catch {}
+    if (current && current.equals(png)) continue;
+    if (check) {
+      console.error(`${target.slice(ROOT.length + 1)} is stale — run \`npm run og\``);
+      stale++;
+    } else {
+      writeFileSync(target, png);
+      console.log(`wrote ${target.slice(ROOT.length + 1)}  (${png.length} bytes)`);
+    }
   }
 }
 
 if (check && stale) process.exit(1);
-if (!check) console.log('social cards are up to date.');
+if (!check) console.log('social images are up to date.');

@@ -234,6 +234,27 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta name="twitter:card" content="summary_large_image" />
 ```
 
+For a compact embed, use the square icon instead. Discord's default layout is
+the small thumbnail; `summary_large_image` is the tag that forces the full card
+below the text. `twitter:card` set to `summary` is not one of Discord's layout
+values, so it leaves that default alone; it is there for X, which uses it to
+choose its own small card. The square image keeps the thumbnail a clean icon
+rather than a crop of the card:
+
+```html
+<meta property="og:image" content="https://barbuz.github.io/og/icons/yourapp.png" />
+<meta property="og:image:width" content="512" />
+<meta property="og:image:height" content="512" />
+<meta property="og:image:alt" content="The yourapp app icon." />
+<meta name="twitter:card" content="summary" />
+```
+
+The choice is per page, not per platform: X reads the same `twitter:card` tag,
+and Discord also uses the dimensions to choose the large layout. One page cannot
+be a large card on X and a thumbnail on Discord. Use the compact pair when the
+card's extra space is noise in a chat, and the large card where it introduces
+the app.
+
 **No `og:site_name`.** The app is its own identity, not a page of the barbuz
 site. The credits line is the only brand it shares.
 
@@ -246,8 +267,9 @@ by absolute URL and the generator lives there:
 2. Add `{ slug, name, icon, tagline }` to the `APPS` array in
    `brand/generate-og.mjs`.
 3. Run `npm ci && npm run og` in the hub and commit
-   `static/og/<slug>.png`. CI runs `npm run og:check`.
-4. Point the app's `og:image` at the absolute URL.
+   `static/og/<slug>.png` and `static/og/icons/<slug>.png`. CI runs
+   `npm run og:check`.
+4. Point the app's `og:image` at the absolute URL of the card or the icon.
 
 The tagline appears only where the name does not say what the app is (`byom` →
 *real world maps*, `the stylus` → *for 3CB gurus*). Otherwise leave it `null`;
@@ -280,7 +302,8 @@ lowercase label naming what the app is, not its technology.
 - The theme toggle is keyboard reachable, announces as a switch, and shows a
   focus ring.
 - The credits link reaches the hub; the icon has no accessible text of its own.
-- `og:image` is absolute and the card exists; `og:site_name` is absent.
+- `og:image` is absolute and the chosen image exists (card or square icon);
+  `og:site_name` is absent.
 - `LICENSE` exists, `package.json` declares MIT, the README points at it, and
   `NOTICE` lists the brand assets the licence excludes.
 - App names are lowercase in prose and tags.
