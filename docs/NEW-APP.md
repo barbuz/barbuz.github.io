@@ -203,9 +203,12 @@ Every app with a page carries this, wherever its own layout puts it:
 
 The wordmark is the **lockup**, not the standalone mark plus text: the mark is
 the first `b`, so drawing both would give two. Generate it from
-`lockupSvg({ ink: 'currentColor', accent: 'var(--accent)' })` in
+`lockupSvg({ ink: 'currentColor', accent: 'var(--accent, #3d7bff)' })` in
 `brand/mark.mjs`, and inline the SVG. Inlining is what lets the word take the
-page's text colour and the accent take the face's accent. Keep the anchor's
+page's text colour and the accent take the face's accent. The `#3d7bff`
+fallback is the barbuz night accent: it keeps a standalone copy of the SVG
+previewable where no `--accent` is defined, and the app's theme still overrides
+it. Keep the anchor's
 `aria-label` and mark the SVG `aria-hidden="true"`; the lockup is the visible
 form of the name, not a second accessible name.
 
@@ -237,7 +240,7 @@ The source link and the tip link usually sit beside it, separated by `·`:
 
 - The lockup is generated, not a copied asset. `lockupSvg()` in
   `brand/mark.mjs` is the source; pass `ink: 'currentColor'` and
-  `accent: 'var(--accent)'` so it follows the face. The standalone
+  `accent: 'var(--accent, #3d7bff)'` so it follows the face. The standalone
   `barbuz-mark.svg` remains the icon/mark asset (favicons, app icons, the
   manifest); it is not the credit.
 - Style the line in the mono font, muted, small. Where it sits is the app's call.
