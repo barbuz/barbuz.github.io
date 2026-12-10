@@ -227,6 +227,11 @@ choreography and the vendored country outlines are in
 - `JourneyMap.svelte` is imported in the browser only: MapLibre touches
   `window` at import time.
 
+## Pull requests
+
+Open pull requests; never merge them. Merging is the owner's call, even when
+the checks are green and the branch is mergeable.
+
 ## Spelling
 
 Australian English: `-ise` / `-yse` / `-our` / `-re`. Identifiers keep their
