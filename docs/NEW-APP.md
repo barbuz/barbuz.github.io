@@ -227,21 +227,6 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta property="og:title" content="yourapp" />
 <meta property="og:description" content="One sentence that says what it is." />
 <meta property="og:url" content="https://barbuz.github.io/yourapp/" />
-<meta property="og:image" content="https://barbuz.github.io/og/yourapp.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The yourapp app icon on a dark background, with the barbuz mark in the corner." />
-<meta name="twitter:card" content="summary_large_image" />
-```
-
-For a compact embed, use the square icon instead. Discord's default layout is
-the small thumbnail; `summary_large_image` is the tag that forces the full card
-below the text. `twitter:card` set to `summary` is not one of Discord's layout
-values, so it leaves that default alone; it is there for X, which uses it to
-choose its own small card. The square image keeps the thumbnail a clean icon
-rather than a crop of the card:
-
-```html
 <meta property="og:image" content="https://barbuz.github.io/og/icons/yourapp.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
@@ -249,17 +234,30 @@ rather than a crop of the card:
 <meta name="twitter:card" content="summary" />
 ```
 
+This is the compact pair every current app uses. Discord's default layout is the
+small thumbnail; a square image keeps it a clean icon. `twitter:card` set to
+`summary` is not one of Discord's layout values, so it leaves that default
+alone; it is there for X, which uses it to choose its own small card.
+
+For a large card, use the 1200×630 image and `summary_large_image` instead:
+
+```html
+<meta property="og:image" content="https://barbuz.github.io/og/yourapp.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The yourapp app icon on a dark background, with the barbuz mark in the corner." />
+<meta name="twitter:card" content="summary_large_image" />
+```
+
 The choice is per page, not per platform: X reads the same `twitter:card` tag,
 and Discord also uses the dimensions to choose the large layout. One page cannot
-be a large card on X and a thumbnail on Discord. Use the compact pair when the
-card's extra space is noise in a chat, and the large card where it introduces
-the app.
+be a large card on X and a thumbnail on Discord.
 
 **No `og:site_name`.** The app is its own identity, not a page of the barbuz
 site. The credits line is the only brand it shares.
 
-The card itself is generated **in the hub repo**, because the apps reference it
-by absolute URL and the generator lives there:
+Both images are generated **in the hub repo**, because the apps reference one
+of them by absolute URL and the generator lives there:
 
 1. Copy the app's icon into `barbuz/barbuz.github.io` at
    `brand/app-icons/<slug>.png` or `<slug>.svg`, and record its source in
@@ -269,11 +267,12 @@ by absolute URL and the generator lives there:
 3. Run `npm ci && npm run og` in the hub and commit
    `static/og/<slug>.png` and `static/og/icons/<slug>.png`. CI runs
    `npm run og:check`.
-4. Point the app's `og:image` at the absolute URL of the card or the icon.
+4. Point the app's `og:image` at the absolute URL of the chosen image.
 
-The tagline appears only where the name does not say what the app is (`byom` →
-*real world maps*, `the stylus` → *for 3CB gurus*). Otherwise leave it `null`;
-the block re-centres itself.
+On the 1200×630 card, the tagline appears only where the name does not say what
+the app is (`byom` → *real world maps*, `the stylus` → *for 3CB gurus*).
+Otherwise leave it `null`; the block re-centres itself. The square icon has no
+type, so the tagline does not affect it.
 
 Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a

@@ -67,8 +67,9 @@ npm run og:check        # CI: fail on drift
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by barbuz", linking to the hub. Placement is the
   app's own call.
-- An OG card served from the hub (`static/og/<slug>.png`), with a square
-  `static/og/icons/<slug>.png` for apps that want a compact embed.
+- A social image served from the hub: the square `static/og/icons/<slug>.png`
+  for a compact embed (all current apps), or the 1200×630
+  `static/og/<slug>.png` for a large card.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.
