@@ -1,4 +1,9 @@
 /**
+ * Parked. The per-app social images now live in the apps' own repos, served at
+ * https://barbuz.github.io/<app>/og.png; nothing imports this and no app points
+ * at its output. It is kept as the reference for the frame's numbers and as the
+ * starting point if a card ever comes back. See brand/README.md.
+ *
  * Generates the social images in static/og/, one pair per app:
  *
  *   <slug>.png        1200x630 card, for large embeds
@@ -8,8 +13,8 @@
  * also carries an app icon (PNG or SVG) and, for some apps, type. That is past
  * what the hand-rolled rasterizer can do, so this uses resvg.
  *
- *   npm run og          write the images
- *   npm run og:check    fail if the committed images are stale
+ *   npm run og                   write the images
+ *   npm run og -- --check        report stale or missing images
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -36,11 +36,6 @@ jobs:
     - name: Check generated icons are current
       run: npm run icons:check
 
-    # Fail if an app icon or the card template changed without regenerating the
-    # social cards.
-    - name: Check generated social cards are current
-      run: npm run og:check
-
     # Fail if a mark path loses an `M` and draws across a gap between strokes.
     - name: Check the mark paths
       run: npm run mark:check
