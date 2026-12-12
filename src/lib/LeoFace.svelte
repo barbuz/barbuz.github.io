@@ -98,7 +98,7 @@
     <div class="leo-grid">
       <div class="leo-card reveal" style="animation-delay: 0.08s">
         <h3>Geospatial Data</h3>
-        <p>Cloud-optimised formats (GeoParquet, Zarr), spatial analysis, and GIS for insight at scale.</p>
+        <p>Cloud-optimised formats (GeoParquet, Zarr), spatial analysis, and GIS.</p>
       </div>
       <div class="leo-card reveal" style="animation-delay: 0.16s">
         <h3>Reinforcement Learning</h3>
@@ -245,8 +245,7 @@
         class="journey__link"
         onclick={() => focus('australia')}
         onpointerenter={hoverFill('australia')}
-        onpointerleave={hoverClear}>Australia</button
-      > — a journey that shaped my global perspective.
+        onpointerleave={hoverClear}>Australia</button>.
     </p>
     <div class="journey-map reveal" style="animation-delay: 0.1s" bind:this={journeyHost} class:ready={mapReady}></div>
   </section>
@@ -271,7 +270,10 @@
       <h2>Get in Touch</h2>
     </div>
     <div class="prose reveal">
-      <p>Open to collaboration, freelance, and interesting problems.</p>
+      <p>
+        Open to collaboration and freelance work on geospatial data, reinforcement learning, and LLM
+        systems.
+      </p>
     </div>
     <div class="leo-cta reveal" style="animation-delay: 0.1s">
       <a class="btn btn--leo btn--leo-solid" href="mailto:leo.ghignone@gmail.com">Email</a>

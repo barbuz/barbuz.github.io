@@ -42,7 +42,7 @@
       name: 'the stylus',
       href: 'https://barbuz.github.io/the-stylus/',
       repo: 'https://github.com/barbuz/the-stylus',
-      body: 'A browser tool for editing 3 Card Blind MTG result sheets. Small, specific, and sharp at its one job.'
+      body: 'A browser tool for editing the 3 Card Blind MTG result sheets. It sits on top of the shared spreadsheet gurus used to keep by hand, so the old way still works. Most have switched.'
     },
     {
       tag: 'per-site data use',
@@ -52,6 +52,24 @@
       body: 'A Firefox extension that logs how much data each site downloads. Nothing leaves your machine. A dashboard sorts the totals by site and date.'
     }
   ];
+
+  // Spelled out and capitalised: the hero opens a sentence with the count, and
+  // the numbers rule wants words, not numerals, at a sentence start.
+  const COUNT_WORDS = [
+    'Zero',
+    'One',
+    'Two',
+    'Three',
+    'Four',
+    'Five',
+    'Six',
+    'Seven',
+    'Eight',
+    'Nine',
+    'Ten'
+  ];
+  const cardCount = apps.length + tools.length;
+  const cardCountWord = COUNT_WORDS[cardCount] ?? String(cardCount);
 </script>
 
 {#snippet card(item: Card, i: number)}
@@ -97,7 +115,7 @@
     <h1 class="reveal" style="animation-delay: 0.12s">barbuz</h1>
     <p class="reveal" style="animation-delay: 0.2s">
       I build small, sharp tools that do one thing well. Mostly for the web, mostly offline-first,
-      always made to be picked up in one hand.
+      always made to be picked up in one hand. {cardCountWord} of them so far.
     </p>
     <div class="bar-cta reveal" style="animation-delay: 0.28s">
       <a class="btn btn--solid" href="#apps">See the apps</a>
@@ -135,8 +153,8 @@
     </div>
     <div class="prose reveal" style="max-width: 58ch">
       <p>
-        barbuz is where I put the things I build for the love of building them — offline-first web
-        apps, a musical instrument, a daily game. Same person behind
+        barbuz is the things I build for their own sake — offline-first web apps, a musical
+        instrument, a daily game. Same person behind
         <a
           href="?leo"
           onclick={(e) => {

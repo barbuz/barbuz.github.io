@@ -28,7 +28,7 @@
       If you didn't just pay, no harm — <a href={TIP_URL}>the tip jar is still open</a>.
     </p>
     <div class="thanks__cta">
-      <a class="btn btn--solid" href="/#apps">the apps</a>
+      <a class="btn btn--solid" href="/#apps">The apps</a>
       <a class="btn" href="https://github.com/barbuz" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </main>
