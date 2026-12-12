@@ -20,7 +20,7 @@ An app is branded when it takes all of these:
   recorded fixed theme).
 - **The voice** from [`VOICE-NOTES.md`](./VOICE-NOTES.md).
 - **The credits line**: "made by" followed by the lockup, linking to the hub.
-- **A social card**, served from the hub.
+- **A social card**, served from the app's own repo at `<app>/og.png`.
 - **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
   standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
   `package.json`. Add a `NOTICE` excluding the app's icons, the barbuz mark and
@@ -257,52 +257,38 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta property="og:title" content="yourapp" />
 <meta property="og:description" content="One sentence that says what it is." />
 <meta property="og:url" content="https://barbuz.github.io/yourapp/" />
-<meta property="og:image" content="https://barbuz.github.io/og/icons/yourapp.png" />
+<meta property="og:image" content="https://barbuz.github.io/yourapp/og.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
 <meta property="og:image:alt" content="The yourapp app icon." />
 <meta name="twitter:card" content="summary" />
 ```
 
-This is the compact pair every current app uses. Discord's default layout is the
-small thumbnail; a square image keeps it a clean icon. `twitter:card` set to
-`summary` is not one of Discord's layout values, so it leaves that default
-alone; it is there for X, which uses it to choose its own small card.
+This is what every current app ships. Discord's default layout is the small
+thumbnail; a square image keeps it a clean icon. `twitter:card` set to `summary`
+is not one of Discord's layout values, so it leaves that default alone; it is
+there for X, which uses it to choose its own small card. The choice is per page,
+not per platform: one page cannot be a large card on X and a thumbnail on
+Discord.
 
-For a large card, use the 1200×630 image and `summary_large_image` instead:
+**The image lives in the app's repo.** Its only input is the app's icon, and the
+icon changes there, so an icon change and its preview are one commit. Render the
+icon at 384px on a 512×512 `#0a0e17` canvas, centred with a 64px inset and an
+~86px corner radius, then commit it where the build serves the site root:
 
-```html
-<meta property="og:image" content="https://barbuz.github.io/og/yourapp.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The yourapp app icon on a dark background, with the barbuz mark in the corner." />
-<meta name="twitter:card" content="summary_large_image" />
-```
+- a Vite app: `public/og.png`, which lands at `dist/og.png`
+- no build step: `og.png` beside `index.html`
 
-The choice is per page, not per platform: X reads the same `twitter:card` tag,
-and Discord also uses the dimensions to choose the large layout. One page cannot
-be a large card on X and a thumbnail on Discord.
+Point `og:image` at `https://barbuz.github.io/<app>/og.png` and keep
+`og:image:width` and `og:image:height` at 512. `brand/generate-og.mjs` in the hub
+renders exactly this frame and is the reference if you want to match it pixel
+for pixel; it is parked, so do not add its output back to the hub.
+
+If the image is replaced later, bump a `?v=` on the tag in the same commit.
+Scrapers cache by URL, and the app repo is now the one place that can be fixed.
 
 **No `og:site_name`.** The app is its own identity, not a page of the barbuz
 site. The credits line is the only brand it shares.
-
-Both images are generated **in the hub repo**, because the apps reference one
-of them by absolute URL and the generator lives there:
-
-1. Copy the app's icon into `barbuz/barbuz.github.io` at
-   `brand/app-icons/<slug>.png` or `<slug>.svg`, and record its source in
-   `brand/app-icons/README.md`.
-2. Add `{ slug, name, icon, tagline }` to the `APPS` array in
-   `brand/generate-og.mjs`.
-3. Run `npm ci && npm run og` in the hub and commit
-   `static/og/<slug>.png` and `static/og/icons/<slug>.png`. CI runs
-   `npm run og:check`.
-4. Point the app's `og:image` at the absolute URL of the chosen image.
-
-On the 1200×630 card, the tagline appears only where the name does not say what
-the app is (`byom` → *real world maps*, `the stylus` → *for 3CB gurus*).
-Otherwise leave it `null`; the block re-centres itself. The square icon has no
-type, so the tagline does not affect it.
 
 Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a

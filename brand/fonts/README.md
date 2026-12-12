@@ -16,5 +16,6 @@ These are **static instances** of the requested weights, not the variable fonts:
 resvg does not instance variable axes, so the card would render at the default
 weight if it were given the variable file.
 
-Only the social card uses these. Nothing in `src/` imports them, and they are not
-served to the browser.
+Only the social-card generator uses these. Nothing in `src/` imports them, and
+they are not served to the browser. The generator is parked, so nothing consumes
+them today; they are kept so it still runs if a card comes back.

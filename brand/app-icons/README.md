@@ -1,8 +1,11 @@
 # App icons for the social cards
 
 These are **copies** of each app's own icon, not new artwork. `brand/generate-og.mjs`
-reads them to build `static/og/<slug>.png` and `static/og/icons/<slug>.png`; the
-apps themselves still serve their own copies from their own repos.
+reads them to render the card template; the apps serve their own icons, and their
+own `og.png`, from their own repos.
+
+The generator is **parked**: nothing ships its output and it is not a CI gate. The
+copies are kept so it still runs if a card comes back.
 
 | File | Copied from |
 |---|---|
@@ -11,7 +14,8 @@ apps themselves still serve their own copies from their own repos.
 | `digitofono.svg` | `digitofono/public/favicon.svg` |
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
 
-If an app changes its icon, copy the new file here and run `npm run og`.
+If an app changes its icon, its own `og.png` is the file that has to change. Copy
+the new icon here too if you want the parked generator to stay current.
 
 **Licensing note:** `the-stylus.png` is Magic: The Gathering card art, and the app
 is unofficial fan content. Wizards' Fan Content Policy permits exactly that —

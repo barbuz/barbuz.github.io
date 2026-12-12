@@ -43,8 +43,8 @@ The rules a new colour or component has to survive:
 | `brand/tokens.css`, `brand/tokens.js` | Generated. Never hand-edit. |
 | `brand/mark.mjs` | The mark's geometry and the SVG builders. |
 | `brand/generate-icons.mjs` | Rasterizes the mark into the favicon and icon set. |
-| `brand/generate-og.mjs` | Builds `static/og/<slug>.png` and the square `static/og/icons/<slug>.png` from the card template. |
-| `brand/app-icons/` | Copies of each app's own icon, used by the OG generator. |
+| `brand/generate-og.mjs` | Renders the social-card template: the compact 512 square and a 1200×630 card. **Parked** — no app points at its output; it is kept as the reference for the frame's numbers. |
+| `brand/app-icons/` | Copies of each app's own icon, the parked generator's inputs. |
 | `static/papers/` | The Leo face's publications, self-hosted. |
 
 ```bash
@@ -53,8 +53,7 @@ npm run tokens:check    # CI: fail on drift
 npm run icons           # regenerate the favicon and icon set
 npm run icons:check     # CI: fail on drift
 npm run mark:check      # CI: fail if a mark path draws across a gap
-npm run og              # regenerate the app social cards
-npm run og:check        # CI: fail on drift
+npm run og              # render the parked social-card template (hand-run)
 ```
 
 ## What every app takes
@@ -67,9 +66,9 @@ npm run og:check        # CI: fail on drift
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by" followed by the lockup, linking to the hub.
   Placement is the app's own call.
-- A social image served from the hub: the square `static/og/icons/<slug>.png`
-  for a compact embed (all current apps), or the 1200×630
-  `static/og/<slug>.png` for a large card.
+- A social image **served from the app's own repo** at `<app>/og.png`: 512×512,
+  the app's icon at 384px on the `#0a0e17` ground, 64px inset, ~86px radius. The
+  frame is shared; the image is the app's.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.
