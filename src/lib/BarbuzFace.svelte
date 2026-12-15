@@ -169,6 +169,10 @@
           >leave a tip ↗</a
         >.
       </p>
+      <p>
+        If something's broken, or you want something built,
+        <a href="mailto:leo.ghignone@gmail.com">email me</a>.
+      </p>
     </div>
   </section>
 

@@ -211,8 +211,9 @@ choreography and the vendored country outlines are in
   cross-face link **at the foot of the page**, so the pair is symmetric by
   position: barbuz's closes its About (its last section), Leo's sits in a
   headless `.section--aside` above Contact. The tip jar is the **second
-  paragraph of About**, not a section of its own: About has to stay the last
-  section so the cross-face link keeps closing the page.
+  paragraph of About**, not a section of its own, and a one-line `mailto:` is
+  the third: About has to stay the last section so the cross-face link keeps
+  closing the page, and the maker face gets a route without a Contact button.
 - **A flip drops the URL hash.** `setPersona` writes `/?leo` / `/` with no
   `#anchor`: a flip is not a jump to a section, and the anchor belongs to the
   face being left, so it must not survive the turn.
