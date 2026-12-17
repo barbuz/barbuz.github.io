@@ -1,8 +1,9 @@
-# App icons for the social cards
+# App icons
 
 These are **copies** of each app's own icon, not new artwork. `brand/generate-og.mjs`
-reads them to build `static/og/<slug>.png` and `static/og/icons/<slug>.png`; the
-apps themselves still serve their own copies from their own repos.
+reads them to build `static/og/icons/<slug>.png`, which the app points its
+`og:image` at and `/feedback/` draws; the apps themselves still serve their own
+copies from their own repos.
 
 | File | Copied from |
 |---|---|
