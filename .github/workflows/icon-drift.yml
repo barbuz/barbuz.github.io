@@ -1,0 +1,90 @@
+name: Icon drift
+
+# The copies in brand/app-icons/ are pins: the build cannot see the app repos, so
+# nothing in it can tell that an app has shipped a new icon. This runs daily, and
+# on demand after shipping one — never on a push, because the hub sitting idle is
+# exactly when the drift happens.
+#
+# Drift does not fail the run: it opens an issue, and the issue closes itself on
+# the first run where the copies match again. A source that cannot be read does
+# fail the run, because "unreachable" and "changed" are not the same thing.
+#
+# GitHub turns a schedule off after 60 days without a push to the repository, so a
+# long quiet spell on the hub ends the check until the next commit. The manual
+# trigger is there for the gap.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+# One issue, so one run at a time; a queued run would only re-read the same files.
+concurrency:
+  group: icon-drift
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Compare the copies with the app repos
+      id: check
+      run: |
+        set -uo pipefail
+        code=0
+        bash brand/check-icon-drift.sh | tee drift.txt || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Report
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CODE: ${{ steps.check.outputs.code }}
+      run: |
+        set -uo pipefail
+        title='App icon drift'
+        open=$(gh issue list --state open --limit 100 --json number,title \
+          --jq "[.[] | select(.title | startswith(\"$title\"))][0].number // empty")
+
+        if [ "$CODE" = "2" ]; then
+          echo "A source could not be read, so there is nothing to report about it."
+          exit 1
+        fi
+
+        if [ "$CODE" = "1" ]; then
+          body=$(printf '%s\n' \
+            'The hub keeps a copy of each app icon in `brand/app-icons/`, because the' \
+            'build cannot see the app repos. This run found a copy that no longer' \
+            'matches the source it was copied from:' \
+            '' \
+            '```' \
+            "$(grep '^drifted' drift.txt)" \
+            '```' \
+            '' \
+            'To fix: copy the new file into `brand/app-icons/`, correct its row in' \
+            '`brand/app-icons/README.md` if the path moved, then run `npm run og` and' \
+            'commit `static/og/icons/<slug>.png`. This issue closes itself on the first' \
+            'run where the copies match again.' \
+            '' \
+            'Opened automatically by `.github/workflows/icon-drift.yml`. No reply needed.')
+          if [ -n "$open" ]; then
+            # Edit rather than comment: the body should always be the current set.
+            gh issue edit "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+          exit 0
+        fi
+
+        if [ -n "$open" ]; then
+          gh issue comment "$open" --body 'The copies match their sources again — closing.'
+          gh issue close "$open"
+        fi

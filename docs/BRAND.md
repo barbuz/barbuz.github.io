@@ -43,8 +43,8 @@ The rules a new colour or component has to survive:
 | `brand/tokens.css`, `brand/tokens.js` | Generated. Never hand-edit. |
 | `brand/mark.mjs` | The mark's geometry and the SVG builders. |
 | `brand/generate-icons.mjs` | Rasterizes the mark into the favicon and icon set. |
-| `brand/generate-og.mjs` | Builds `static/og/<slug>.png` and the square `static/og/icons/<slug>.png` from the card template. |
-| `brand/app-icons/` | Copies of each app's own icon, used by the OG generator. |
+| `brand/generate-og.mjs` | Builds the square `static/og/icons/<slug>.png` for each app. |
+| `brand/app-icons/` | Copies of each app's own icon, read by `generate-og.mjs`. |
 | `static/papers/` | The Leo face's publications, self-hosted. |
 
 ```bash
@@ -53,7 +53,7 @@ npm run tokens:check    # CI: fail on drift
 npm run icons           # regenerate the favicon and icon set
 npm run icons:check     # CI: fail on drift
 npm run mark:check      # CI: fail if a mark path draws across a gap
-npm run og              # regenerate the app social cards
+npm run og              # regenerate the app icon squares
 npm run og:check        # CI: fail on drift
 ```
 
@@ -67,9 +67,8 @@ npm run og:check        # CI: fail on drift
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by" followed by the lockup, linking to the hub.
   Placement is the app's own call.
-- A social image served from the hub: the square `static/og/icons/<slug>.png`
-  for a compact embed (all current apps), or the 1200×630
-  `static/og/<slug>.png` for a large card.
+- A square social image served from the hub: `static/og/icons/<slug>.png`,
+  which the app points at by absolute URL.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.
@@ -81,12 +80,12 @@ shared `b` is the hub identity, not an app mark.
 
 | App | What it takes | Particular attention |
 |---|---|---|
-| `match-the-gatherer` | Tokens, type, day/night, credit, OG card | The reference port: full stack, nothing special. |
-| `byom` | Tokens, type, day/night, credit, OG card | Its icon is a solid `#1d4ed8` square. Keep it — that tile is the app's identity, not a container. The OG card carries a tagline. |
-| `digitofono` | Tokens, type, day/night, credit, OG card | Keeps its expressive UI. The OG card is name-only. |
-| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. The OG card carries a tagline. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
+| `match-the-gatherer` | Tokens, type, day/night, credit, app icon | The reference port: full stack, nothing special. |
+| `byom` | Tokens, type, day/night, credit, app icon | Its icon is a paper map on the ground; the pin is the only colour. Take the icon as the app ships it. |
+| `digitofono` | Tokens, type, day/night, credit, app icon | Keeps its expressive UI. |
+| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
 | `firefox-data-tracker` | Icons from the shared mark, manifest credit | Not branded UI: Firefox's own palette and type, dark only, no credits line. The credit is in the manifest — `developer` (name + hub URL) and `homepage_url` — which `about:addons` and the AMO listing show. |
-| this hub | Everything | Source of truth. Hosts the tokens, mark, OG cards and papers. |
+| this hub | Everything | Source of truth. Hosts the tokens, mark, app icons and papers. |
 
 ## Rules that are easy to break
 
