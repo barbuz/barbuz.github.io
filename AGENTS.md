@@ -111,23 +111,36 @@ that are easy to break live here:
 - **Papers in `static/papers/` are self-hosted.** Never host a publisher's
   typeset PDF that is not open access; the `PDF` tag replaces `↗` on those
   entries.
-- **`/feedback/` is the one intake for every app.** A standalone page like
-  `/thanks`, `noindex`, no flip shell. It attaches app, referrer, browser and
-  viewport to the report and **shows them before sending**; the reader can
-  exclude them. Delivery is **Web3Forms**: a `POST` of JSON to
-  `api.web3forms.com/submit` with the site's `ACCESS_KEY` at the top of the
-  component, which turns the submission into mail. The key is public by
-  design and belongs to one destination address, so it is not kekomago's. A
-  rejected or unreachable POST falls back to "copy the report", which is the
-  only path that needs no third party. No analytics, no cookies, no required
-  email — that is the point of the page, not an oversight.
+- **`/feedback/` is the one intake for every app, and it has two modes.** With
+  an app named — `?app=`, or a same-origin referrer that is not `feedback` or
+  `thanks` — the reader chooses **report a bug** or **tell me something**. The
+  app is its own field and is **not removable**: it named itself in the URL, so
+  it is a fact about the report, not an attachment. The prompt follows the
+  mode: *what happened*, or *what do you want to tell me*. **Only a bug report
+  carries attachments** — referrer, browser and viewport, each shown before
+  sending and excludable, plus the app's log. With no app there is no bug to
+  report: no mode choice, no app field, no attachments, and the page is the
+  note. Either way it is a standalone page like `/thanks`: `noindex`, no flip
+  shell.
+- **Delivery is Web3Forms.** A `POST` of JSON to `api.web3forms.com/submit`
+  with the site's `ACCESS_KEY` at the top of the component, which turns the
+  submission into mail. The key is public by design and belongs to one
+  destination address, so it is not kekomago's. A rejected or unreachable POST
+  falls back to "copy the report", which is the only path that needs no third
+  party. No analytics, no cookies, no required email — that is the point of the
+  page, not an oversight.
+- **Pictures go by mail.** A `mailto:` link under the field composes the report
+  for the reader's client, which is the only attachment UI the page has: a form
+  POST cannot carry a file, and Web3Forms' uploads are a paid feature. It
+  deliberately sends no log — a mailto: URL has nowhere to put 60 KB. It is a
+  route for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
   links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
-  reader read or drop it. The page never reads storage without that key, and
-  clears it once the report is sent. Contract and the the-stylus example:
-  `docs/NEW-APP.md` → "Handing over a log".
+  reader read or drop it. **`?app=` is required** — the page reads the key only
+  when an app is named, and clears it once the report is sent. Contract and the
+  the-stylus example: `docs/NEW-APP.md` → "Handing over a log".
 
 ## The mark
 

@@ -20,19 +20,21 @@
   // it is another session's log, which would be a lie in the inbox.
   const LOG_TTL = 2 * 60 * 60 * 1000;
 
+  // Two modes, and only one of them is a bug report. With no app there is no
+  // bug to report, so the page is the note: no kind choice, no attachments.
   const KINDS = [
-    { value: 'bug', label: 'bug' },
-    { value: 'idea', label: 'idea' },
-    { value: 'other', label: 'something else' }
-  ];
+    { value: 'bug', label: 'report a bug' },
+    { value: 'note', label: 'tell me something' }
+  ] as const;
 
+  type Kind = (typeof KINDS)[number]['value'];
   type Stage = 'form' | 'posted' | 'failed';
 
   /** What an app leaves behind for the form: the log it already builds. */
   type Attachment = { app: string; at: number; version: string; label: string; text: string };
 
   let stage = $state<Stage>('form');
-  let kind = $state('bug');
+  let kind = $state<Kind>('bug');
   let message = $state('');
   let email = $state('');
   let includeContext = $state(true);
@@ -43,26 +45,46 @@
   let copyKey = $state('Ctrl+C');
   let sending = $state(false);
   let app = $state('');
-  // The lines that travel with the report. Placeholders rather than an empty
-  // block: the page is prerendered, and filling four lines after hydration
+  // The lines that travel with a bug report. Placeholders rather than an empty
+  // block: the page is prerendered, and filling three lines after hydration
   // would move the submit button under the reader's finger.
-  let context = $state<string[]>(['app: —', 'browser: —', 'screen: —']);
+  let context = $state<string[]>(['browser: —', 'screen: —']);
   let panel: HTMLElement | undefined = $state();
 
-  const kindLabel = $derived(KINDS.find((k) => k.value === kind)?.label ?? kind);
-  const subject = $derived(`feedback: ${app || 'barbuz'} (${kindLabel})`);
+  const isBug = $derived(!!app && kind === 'bug');
+  const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
+  const placeholder = $derived(
+    isBug
+      ? 'the map went blank after I added a third point'
+      : "I'd use this every day if it worked offline"
+  );
+  const lede = $derived(
+    isBug
+      ? 'Say what you were doing and what you expected. One sentence is enough — the details below go with it.'
+      : "Anything: something that would help, something that's confusing, something you'd like built."
+  );
+  const subject = $derived(app ? `feedback: ${app} (${isBug ? 'bug' : 'note'})` : 'feedback');
   const remaining = $derived(MAX - message.length);
 
-  function report(): string {
-    const head = [`kind: ${kind}`];
-    if (includeContext) head.push(...context);
+  function report(withLog = true): string {
+    const head = [`kind: ${isBug ? 'bug' : 'note'}`];
+    if (app) head.unshift(`app: ${app}`);
+    if (isBug && includeContext) head.push(...context);
     if (email.trim()) head.push(`reply to: ${email.trim()}`);
     let text = `${head.join('\n')}\n\n${message.trim()}`;
-    if (includeLog && log) {
+    if (withLog && isBug && includeLog && log) {
       const who = [log.app, log.version].filter(Boolean).join(' ');
       text += `\n\n--- ${log.label}${who ? ` (${who})` : ''} ---\n${log.text.trim()}\n--- end ---`;
     }
     return text + '\n';
+  }
+
+  // The mail route exists for pictures: a mailto: URL cannot carry the log, so
+  // it goes without it, and the reader's mail client is the attachment UI.
+  function mailtoHref(): string {
+    return `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      report(false)
+    )}`;
   }
 
   function size(text: string): string {
@@ -127,32 +149,31 @@
     const slug = (params.get('app') ?? '').toLowerCase();
     if (/^[a-z0-9-]{1,40}$/.test(slug)) app = slug;
 
-    // A log written by another app is a different report's, so it is dropped
-    // rather than attached to whatever was named in the URL.
-    const attached = readLog();
-    if (attached && (!app || !attached.app || attached.app === app)) {
-      log = attached;
-      if (!app) app = attached.app;
-    }
-
     // The apps are same-origin, so a click from one sends its full URL. That is
     // the useful half of "which page", and it names the app when `?app=` is
-    // absent (the extension, a link from elsewhere).
+    // absent. The hub and this page are not apps, so they name nothing.
     let from = '';
     if (document.referrer) {
       try {
         const url = new URL(document.referrer);
         if (url.origin === location.origin) {
           from = url.pathname + url.search;
-          if (!app) app = url.pathname.split('/').filter(Boolean)[0] ?? '';
+          const first = url.pathname.split('/').filter(Boolean)[0] ?? '';
+          if (!app && first && first !== 'feedback' && first !== 'thanks') app = first;
         }
       } catch {
         /* a malformed referrer is not worth a report of its own */
       }
     }
 
+    // Only a named app has a log to hand over: the contract says the app passes
+    // `?app=`, so a log with no app on the page belongs to another session.
+    if (app) {
+      const attached = readLog();
+      if (attached && (!attached.app || attached.app === app)) log = attached;
+    }
+
     context = [
-      `app: ${app || '—'}`,
       ...(from ? [`from: ${from}`] : []),
       `browser: ${navigator.userAgent}`,
       `screen: ${innerWidth}×${innerHeight}`
@@ -188,13 +209,13 @@
         subject,
         from_name: 'barbuz feedback',
         botcheck: false,
-        kind,
-        app
+        kind: isBug ? 'bug' : 'note'
       };
-      if (includeContext) payload.context = context.join('\n');
+      if (app) payload.app = app;
+      if (isBug && includeContext) payload.context = context.join('\n');
       if (email.trim()) payload.email = email.trim();
       payload.message = message.trim();
-      if (includeLog && log) payload.log = log.text;
+      if (isBug && includeLog && log) payload.log = log.text;
 
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -266,24 +287,28 @@
     <h1>feedback</h1>
 
     {#if stage === 'form'}
-      <p class="fb__lede">
-        Anything from a bug to a half-formed idea. Say what you were doing and what you expected —
-        one sentence is enough. If it's about one of the apps, name it.
-      </p>
+      <p class="fb__lede">{lede}</p>
 
       <form class="fb__form" onsubmit={submit}>
-        <fieldset class="kinds">
-          <legend class="sr-only">what kind</legend>
-          {#each KINDS as k}
-            <label class="chip" class:chip--on={kind === k.value}>
-              <input type="radio" name="kind" value={k.value} bind:group={kind} />
-              <span>{k.label}</span>
-            </label>
-          {/each}
-        </fieldset>
+        {#if app}
+          <fieldset class="kinds">
+            <legend class="sr-only">what kind</legend>
+            {#each KINDS as k}
+              <label class="chip" class:chip--on={kind === k.value}>
+                <input type="radio" name="kind" value={k.value} bind:group={kind} />
+                <span>{k.label}</span>
+              </label>
+            {/each}
+          </fieldset>
+
+          <div class="field">
+            <span class="field__label">app</span>
+            <p class="app">{app}</p>
+          </div>
+        {/if}
 
         <div class="field">
-          <label for="what">what happened</label>
+          <label for="what">{prompt}</label>
           <textarea
             id="what"
             bind:value={message}
@@ -291,11 +316,15 @@
             rows="6"
             required
             spellcheck="true"
-            placeholder="the map went blank after I added a third point"
+            {placeholder}
           ></textarea>
           {#if remaining < 200}
             <span class="field__note" aria-live="polite">{remaining} characters left</span>
           {/if}
+          <p class="fb__hint">
+            Screenshots can't come through this form. If a picture is the point,
+            <a href={mailtoHref()}>send it by email</a> — what you've written comes with it.
+          </p>
         </div>
 
         <div class="field">
@@ -315,34 +344,38 @@
           <input id="website" type="text" bind:value={trap} tabindex="-1" autocomplete="off" />
         </div>
 
-        <div class="field">
-          <span class="field__label">attached</span>
-          <pre class="ctx" class:ctx--off={!includeContext}>{context.join('\n')}</pre>
-          <label class="tick">
-            <input type="checkbox" bind:checked={includeContext} />
-            <span>send these details with it</span>
-          </label>
+        {#if isBug}
+          <div class="field">
+            <span class="field__label">attached</span>
+            <pre class="ctx" class:ctx--off={!includeContext}>{context.join('\n')}</pre>
+            <label class="tick">
+              <input type="checkbox" bind:checked={includeContext} />
+              <span>send these details with it</span>
+            </label>
 
-          {#if log}
-            <div class="log">
-              <div class="log__head">
-                <span class="log__name" class:log__name--off={!includeLog}>
-                  {log.label}{log.app ? ` · ${log.app}` : ''}{log.version ? ` ${log.version}` : ''}
-                </span>
-                <span class="log__meta">{size(log.text)} · {age(log.at)}</span>
-                <button class="log__drop" type="button" onclick={clearLog}>remove</button>
+            {#if log}
+              <div class="log">
+                <div class="log__head">
+                  <span class="log__name" class:log__name--off={!includeLog}>
+                    {log.label}{log.app ? ` · ${log.app}` : ''}{log.version
+                      ? ` ${log.version}`
+                      : ''}
+                  </span>
+                  <span class="log__meta">{size(log.text)} · {age(log.at)}</span>
+                  <button class="log__drop" type="button" onclick={clearLog}>remove</button>
+                </div>
+                <details class="log__peek">
+                  <summary>preview</summary>
+                  <pre>{log.text.trim()}</pre>
+                </details>
+                <label class="tick">
+                  <input type="checkbox" bind:checked={includeLog} />
+                  <span>send the log with it</span>
+                </label>
               </div>
-              <details class="log__peek">
-                <summary>preview</summary>
-                <pre>{log.text.trim()}</pre>
-              </details>
-              <label class="tick">
-                <input type="checkbox" bind:checked={includeLog} />
-                <span>send the log with it</span>
-              </label>
-            </div>
-          {/if}
-        </div>
+            {/if}
+          </div>
+        {/if}
 
         <div class="fb__actions">
           <button class="btn btn--solid" type="submit" disabled={sending}>
@@ -561,6 +594,33 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
+  }
+
+  /* The app the report is about. A value, not a control: the app names itself
+     in the URL and the reader cannot drop it, so it reads as a fact. */
+  .app {
+    margin: 0;
+    padding: 0.55rem 0.9rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* The one route that takes a picture. Sits with the field it is about, and
+     carries the page prefix: a bare `.hint` is the persona toggle's label. */
+  .fb__hint {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .fb__hint a {
+    color: var(--accent);
+    text-underline-offset: 3px;
   }
 
   input[type='text'],

@@ -334,6 +334,11 @@ preview, and lets the reader untick or remove it before sending. It sends the
 text as one field of the report and clears the key on success, so the next
 report does not carry a stale log.
 
+The log only appears in a **bug report**. The page asks which kind first
+(*report a bug* / *tell me something*), and only a bug carries the browser
+details and the log; a note sends what the reader typed and nothing else. So
+the log is the reason to say "bug", not a passenger on every message.
+
 Rules for the app side:
 
 - **Redact at capture, not here.** The page sends what it is given; a token in
