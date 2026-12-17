@@ -13,7 +13,9 @@ copies from their own repos.
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
 | `data-tracker.png` | `firefox-data-tracker/src/icons/icon-128.png` |
 
-If an app changes its icon, copy the new file here and run `npm run og`.
+If an app changes its icon, copy the new file here and run `npm run og`. A daily
+workflow compares these copies with the sources and opens an issue when one
+drifts; `bash brand/check-icon-drift.sh` runs the same comparison by hand.
 
 **Licensing note:** `the-stylus.png` is Magic: The Gathering card art, and the app
 is unofficial fan content. Wizards' Fan Content Policy permits exactly that —

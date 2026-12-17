@@ -283,8 +283,9 @@ checks it:
 4. Point the app's `og:image` at
    `https://barbuz.github.io/og/icons/<slug>.png`.
 
-Nothing watches the app repos for a new icon, so step 1 is a manual copy: when
-the app ships a new one, copy it again and rerun step 3.
+Step 1 is a manual copy, so a daily workflow watches the app repos instead: it
+compares each copy with its source and opens an issue when one drifts. When that
+issue arrives, copy the new file and rerun step 3.
 
 Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a
