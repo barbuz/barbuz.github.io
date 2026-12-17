@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { APPS } from '$lib/apps';
   import Wordmark from '$lib/Wordmark.svelte';
 
   // Delivery. Web3Forms turns the POST into an email; the access key is public
@@ -51,17 +52,18 @@
   let context = $state<string[]>(['browser: —', 'screen: —']);
   let panel: HTMLElement | undefined = $state();
 
+  const meta = $derived(app ? (APPS[app] ?? null) : null);
   const isBug = $derived(!!app && kind === 'bug');
   const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
   const placeholder = $derived(
     isBug
-      ? 'the map went blank after I added a third point'
+      ? (meta?.placeholder ?? 'the map went blank after I added a third point')
       : "I'd use this every day if it worked offline"
   );
   const lede = $derived(
     isBug
-      ? 'Say what you were doing and what you expected. One sentence is enough — the details below go with it.'
-      : "Anything: something that would help, something that's confusing, something you'd like built."
+      ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
+      : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how your day has been so far."
   );
   const subject = $derived(app ? `feedback: ${app} (${isBug ? 'bug' : 'note'})` : 'feedback');
   const remaining = $derived(MAX - message.length);
@@ -301,10 +303,17 @@
             {/each}
           </fieldset>
 
-          <div class="field">
-            <span class="field__label">app</span>
-            <p class="app">{app}</p>
-          </div>
+          {#if meta}
+            <p class="appline">
+              <img src={meta.icon} alt="" width="24" height="24" />
+              <span>{meta.name}</span>
+            </p>
+          {:else}
+            <div class="field">
+              <span class="field__label">app</span>
+              <p class="app">{app}</p>
+            </div>
+          {/if}
         {/if}
 
         <div class="field">
@@ -321,10 +330,6 @@
           {#if remaining < 200}
             <span class="field__note" aria-live="polite">{remaining} characters left</span>
           {/if}
-          <p class="fb__hint">
-            Screenshots can't come through this form. If a picture is the point,
-            <a href={mailtoHref()}>send it by email</a> — what you've written comes with it.
-          </p>
         </div>
 
         <div class="field">
@@ -376,6 +381,12 @@
             {/if}
           </div>
         {/if}
+
+        <p class="fb__hint">
+          Screenshots can't come through this form. If a picture is the point,
+          <a href={mailtoHref()}>send it by email</a>. This link will include the content you have
+          filled above.
+        </p>
 
         <div class="fb__actions">
           <button class="btn btn--solid" type="submit" disabled={sending}>
@@ -609,10 +620,28 @@
     font-size: 0.8rem;
   }
 
-  /* The one route that takes a picture. Sits with the field it is about, and
+  /* The app's face, once the page knows which app it is: icon and name, no
+     label and no box. The boxed slug is only for a slug this page cannot name. */
+  .appline {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .appline img {
+    display: block;
+    border-radius: 0.35rem;
+  }
+
+  /* The one route that takes a picture. Sits just above the buttons, and
      carries the page prefix: a bare `.hint` is the persona toggle's label. */
   .fb__hint {
-    margin: 0.6rem 0 0;
+    margin: 0;
+    max-width: 58ch;
     color: var(--muted);
     font-size: 0.84rem;
     line-height: 1.65;

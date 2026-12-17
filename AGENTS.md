@@ -114,14 +114,22 @@ that are easy to break live here:
 - **`/feedback/` is the one intake for every app, and it has two modes.** With
   an app named — `?app=`, or a same-origin referrer that is not `feedback` or
   `thanks` — the reader chooses **report a bug** or **tell me something**. The
-  app is its own field and is **not removable**: it named itself in the URL, so
-  it is a fact about the report, not an attachment. The prompt follows the
-  mode: *what happened*, or *what do you want to tell me*. **Only a bug report
-  carries attachments** — referrer, browser and viewport, each shown before
-  sending and excludable, plus the app's log. With no app there is no bug to
-  report: no mode choice, no app field, no attachments, and the page is the
-  note. Either way it is a standalone page like `/thanks`: `noindex`, no flip
-  shell.
+  app shows as its icon and name, not as a field, and is **not removable**: it
+  named itself in the URL, so it is a fact about the report, not an attachment.
+  The prompt follows the mode: *what happened*, or *what do you want to tell
+  me*. **Only a bug report carries attachments** — referrer, browser and
+  viewport, each shown before sending and excludable, plus the app's log. With
+  no app there is no bug to report: no mode choice, no app line, no
+  attachments, and the page is the note. Either way it is a standalone page
+  like `/thanks`: `noindex`, no flip shell.
+- **`src/lib/apps.ts` is what makes the app line possible.** It holds, per
+  slug, the display name, the icon (`static/og/icons/<slug>.png`, which is the
+  app's own art on the brand ground, so it needs no tile) and a placeholder in
+  the app's voice — slightly silly on purpose, because the page is asking a
+  person to describe a broken thing. It is **not** the hub's list of record;
+  that one is in `BarbuzFace.svelte`. A slug missing here is not an error: the
+  page falls back to the boxed slug and a plain placeholder, so the two lists
+  can drift without breaking.
 - **Delivery is Web3Forms.** A `POST` of JSON to `api.web3forms.com/submit`
   with the site's `ACCESS_KEY` at the top of the component, which turns the
   submission into mail. The key is public by design and belongs to one

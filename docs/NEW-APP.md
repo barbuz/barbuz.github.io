@@ -308,6 +308,13 @@ Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a
 lowercase label naming what the app is, not its technology.
 
+Then teach `/feedback/` its face: add an entry to `src/lib/apps.ts` with the
+display name, the icon (`/og/icons/<slug>.png`, which `npm run og` already
+builds) and a placeholder in the app's voice. Write the placeholder as the
+first line of a real report and let it be slightly silly — it is the only
+example the reader gets, and a dry one gets a dry report. A slug that is
+missing there is not fatal: the page falls back to the boxed slug.
+
 ## 7. Handing over a log
 
 Every app already knows more than the reader will type: the version, which
