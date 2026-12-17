@@ -170,8 +170,7 @@
         >.
       </p>
       <p>
-        If something's broken, or you want something built,
-        <a href="mailto:leo.ghignone@gmail.com">email me</a>.
+        If something's broken, or you want something built, <a href="/feedback/">tell me</a>.
       </p>
     </div>
   </section>

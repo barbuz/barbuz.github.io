@@ -308,6 +308,47 @@ Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a
 lowercase label naming what the app is, not its technology.
 
+## 7. Handing over a log
+
+Every app already knows more than the reader will type: the version, which
+deployment, the error at the end of the log. `/feedback/` takes it, if the app
+leaves it in `localStorage` under one key before linking across. The apps share
+`barbuz.github.io`, so the origin matches and the key survives the hop.
+
+```js
+// on the click that means "send feedback", not on every page load: the page
+// only reads the key when someone has just asked it to carry a report.
+const attachment = {
+  app: 'the-stylus',        // must match ?app= below, or the page drops it
+  at: Date.now(),           // the page ignores anything older than 2 hours
+  version: APP_VERSION,     // optional, shown beside the name
+  label: 'diagnostic log',  // what it is, in the app's own words
+  text: buildDiagnosticLog() // the string the app already formats and redacts
+};
+localStorage.setItem('barbuz_feedback_attachment', JSON.stringify(attachment));
+location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
+```
+
+The page reads it once on mount, shows the label, size and age, offers a
+preview, and lets the reader untick or remove it before sending. It sends the
+text as one field of the report and clears the key on success, so the next
+report does not carry a stale log.
+
+Rules for the app side:
+
+- **Redact at capture, not here.** The page sends what it is given; a token in
+  the log is a token in the inbox.
+- **Only write the key on an explicit click.** Writing it on every page load
+  turns the feedback page into a silent log collector.
+- **Cap it.** The page truncates at 64 KB; sending far more than that is a
+  sign the log needs filtering upstream.
+- **`app` must match the `?app=` slug**, otherwise the page assumes it belongs
+  to a different report and ignores it.
+
+the-stylus is the reference: `js/domain/diagnosticLog.js` formats and redacts,
+`js/utils/log.js` keeps the ring buffer, and the handoff is the three lines
+above next to its existing `downloadDiagnosticLog()`.
+
 ## Do not
 
 - Copy the hub's layout, sections or nav. Use the brand, not the page.

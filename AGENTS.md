@@ -111,6 +111,23 @@ that are easy to break live here:
 - **Papers in `static/papers/` are self-hosted.** Never host a publisher's
   typeset PDF that is not open access; the `PDF` tag replaces `↗` on those
   entries.
+- **`/feedback/` is the one intake for every app.** A standalone page like
+  `/thanks`, `noindex`, no flip shell. It attaches app, referrer, browser and
+  viewport to the report and **shows them before sending**; the reader can
+  exclude them. Delivery is **Web3Forms**: a `POST` of JSON to
+  `api.web3forms.com/submit` with the site's `ACCESS_KEY` at the top of the
+  component, which turns the submission into mail. The key is public by
+  design and belongs to one destination address, so it is not kekomago's. A
+  rejected or unreachable POST falls back to "copy the report", which is the
+  only path that needs no third party. No analytics, no cookies, no required
+  email — that is the point of the page, not an oversight.
+- **An app attaches its log through `localStorage`.** The apps share
+  `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
+  (`{app, at, version, label, text}`) on an explicit "send feedback" click and
+  links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
+  reader read or drop it. The page never reads storage without that key, and
+  clears it once the report is sent. Contract and the the-stylus example:
+  `docs/NEW-APP.md` → "Handing over a log".
 
 ## The mark
 
@@ -211,9 +228,10 @@ choreography and the vendored country outlines are in
   cross-face link **at the foot of the page**, so the pair is symmetric by
   position: barbuz's closes its About (its last section), Leo's sits in a
   headless `.section--aside` above Contact. The tip jar is the **second
-  paragraph of About**, not a section of its own, and a one-line `mailto:` is
-  the third: About has to stay the last section so the cross-face link keeps
-  closing the page, and the maker face gets a route without a Contact button.
+  paragraph of About**, not a section of its own, and a one-line link to
+  `/feedback/` is the third: About has to stay the last section so the
+  cross-face link keeps closing the page, and the maker face gets a route
+  without a Contact button.
 - **A flip drops the URL hash.** `setPersona` writes `/?leo` / `/` with no
   `#anchor`: a flip is not a jump to a section, and the anchor belongs to the
   face being left, so it must not survive the turn.
