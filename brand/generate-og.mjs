@@ -43,6 +43,9 @@ const APPS = [
   { slug: 'byom', name: 'byom', icon: 'byom.svg', tagline: 'real world maps' },
   { slug: 'digitofono', name: 'digitofono', icon: 'digitofono.svg', tagline: null },
   { slug: 'the-stylus', name: 'the stylus', icon: 'the-stylus.png', tagline: 'for 3CB gurus' },
+  // A tool with no page of its own: it still needs the square, because
+  // /feedback/ shows it beside the app name, but nothing embeds a card.
+  { slug: 'data-tracker', name: 'data tracker', icon: 'data-tracker.png', card: false },
 ];
 
 const ICON = 188;
@@ -137,7 +140,7 @@ let stale = 0;
 for (const app of APPS) {
   const iconUri = iconDataUri(app.icon);
   const images = [
-    [join(OUT, `${app.slug}.png`), rasterize(card(app, iconUri), W)],
+    ...(app.card === false ? [] : [[join(OUT, `${app.slug}.png`), rasterize(card(app, iconUri), W)]]),
     [join(ICONS, `${app.slug}.png`), rasterize(iconImage(iconUri), SQUARE)],
   ];
 

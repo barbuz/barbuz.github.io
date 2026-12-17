@@ -7,9 +7,10 @@ apps themselves still serve their own copies from their own repos.
 | File | Copied from |
 |---|---|
 | `match-the-gatherer.png` | `match-the-gatherer/public/icons/icon-512.png` |
-| `byom.svg` | `byom/public/icon-512.svg` |
+| `byom.svg` | `byom/public/favicon.svg` |
 | `digitofono.svg` | `digitofono/public/favicon.svg` |
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
+| `data-tracker.png` | `firefox-data-tracker/src/icons/icon-128.png` |
 
 If an app changes its icon, copy the new file here and run `npm run og`.
 
@@ -20,8 +21,12 @@ yes — provided the content stays free to access and uses none of their logos o
 trademarks as its own branding. The one obligation the policy adds is a
 disclaimer, and that belongs on the app's own page rather than in this repo.
 
-Three of the four icons already sit on the card's ground: `match-the-gatherer.png`
-has a `#0a0e17` background (exactly the card ground), `digitofono.svg` has
-`#0b0d12`, and `the-stylus.png` is transparent. Only `byom.svg` carries a visible
-tile — a solid `#1d4ed8` square — and it is kept, because that tile is the app's
-identity rather than a container.
+Four of the five sit on the ground or close to it: `match-the-gatherer.png` and
+`byom.svg` are `#0a0e17` (exactly the card ground), `digitofono.svg` is
+`#0b0d12`, and `the-stylus.png` is transparent. `data-tracker.png` carries a
+`#1c1b22` tile and keeps it — the extension is a Firefox add-on and its tile is
+its own furniture, with the mark in the accent.
+
+`data-tracker.png` is 128px, the largest the extension ships. The square is
+384px of drawing, so it is upscaled; the art is flat, so it holds, but a larger
+source would be better if the extension ever has one.

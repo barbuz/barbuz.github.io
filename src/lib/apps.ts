@@ -27,11 +27,16 @@ export const APPS: Record<string, AppInfo> = {
   'match-the-gatherer': {
     name: 'match the gatherer',
     icon: '/og/icons/match-the-gatherer.png',
-    placeholder: 'it told me the card was green and I have never been so wrong'
+    placeholder: 'I asked for a hint twice and the app mocked me'
   },
   'the-stylus': {
     name: 'the stylus',
     icon: '/og/icons/the-stylus.png',
-    placeholder: 'the sheet ate my round 3 results and I submit in ten minutes'
+    placeholder: 'all the cards have turned into Thallids'
+  },
+  'data-tracker': {
+    name: 'data tracker',
+    icon: '/og/icons/data-tracker.png',
+    placeholder: 'I\'m pretty sure I haven\'t visited "that" site'
   }
 };

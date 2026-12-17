@@ -58,7 +58,7 @@
   const placeholder = $derived(
     isBug
       ? (meta?.placeholder ?? 'the map went blank after I added a third point')
-      : "I'd use this every day if it worked offline"
+      : 'this morning I saw a cloud that looked like a fox'
   );
   const lede = $derived(
     isBug
