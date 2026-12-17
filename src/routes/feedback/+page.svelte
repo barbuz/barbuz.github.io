@@ -14,9 +14,14 @@
   // The handoff an app uses to attach its log. The apps and this page share
   // barbuz.github.io, so localStorage crosses between them; see docs/NEW-APP.md.
   const LOG_KEY = 'barbuz_feedback_attachment';
-  // The-stylus buffers 500 entries, so a real log runs to tens of KB. This cap
-  // keeps a submission inside what the service and the clipboard accept.
-  const LOG_MAX = 64 * 1024;
+  // The-stylus buffers 500 entries; a full one measures about 75 000 characters,
+  // so this cap carries a complete log whole. It is not a limit of the service —
+  // a text field of a few hundred KB is nothing to it — but a bound on what a
+  // broken or hostile page could ask this one to POST.
+  const LOG_MAX = 256 * 1024;
+  // The head is the environment (version, URL, user agent); the tail is the
+  // newest entries, which is where a crash sits.
+  const LOG_HEAD = 4 * 1024;
   // An attachment belongs to the report being written now. Older than this and
   // it is another session's log, which would be a lie in the inbox.
   const LOG_TTL = 2 * 60 * 60 * 1000;
@@ -106,6 +111,20 @@
     return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
   }
 
+  /**
+   * Keep a log that is over the cap readable rather than silently cut: its head
+   * and its tail, with the size of the hole named in the middle, so the email
+   * never looks complete when it is not.
+   */
+  function clip(text: string): string {
+    if (text.length <= LOG_MAX) return text;
+    // The tail keeps the budget the marker line does not spend, so the result
+    // stays inside the cap.
+    const tail = text.slice(text.length - (LOG_MAX - LOG_HEAD - 64));
+    const cut = text.length - LOG_HEAD - tail.length;
+    return `${text.slice(0, LOG_HEAD)}\n[... ${cut} characters clipped ...]\n${tail}`;
+  }
+
   /** Read what an app left behind, or null if there is nothing usable. */
   function readLog(): Attachment | null {
     let raw: string | null = null;
@@ -136,7 +155,7 @@
       at: value.at as number,
       version: typeof value.version === 'string' ? value.version.slice(0, 40) : '',
       label: typeof value.label === 'string' ? value.label.slice(0, 40) : 'log',
-      text: value.text.slice(0, LOG_MAX)
+      text: clip(value.text)
     };
   }
 

@@ -143,8 +143,8 @@ that are easy to break live here:
 - **Pictures go by mail.** A `mailto:` link under the field composes the report
   for the reader's client, which is the only attachment UI the page has: a form
   POST cannot carry a file, and Web3Forms' uploads are a paid feature. It
-  deliberately sends no log — a mailto: URL has nowhere to put 60 KB. It is a
-  route for one job, not a second delivery path.
+  deliberately sends no log — a mailto: URL has nowhere to put a log that runs
+  to tens of KB. It is a route for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
