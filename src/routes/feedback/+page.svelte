@@ -71,7 +71,7 @@
   );
   const lede = $derived(
     isBug
-      ? "Say what you were doing and what you expected. Add an email if you'd like to be reached there."
+      ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
       : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how your day has been so far."
   );
   const subject = $derived(app ? `feedback: ${app} (${isBug ? 'bug' : 'note'})` : 'feedback');
