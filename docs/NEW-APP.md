@@ -335,9 +335,12 @@ Rules for the app side:
   the log is a token in the inbox.
 - **Only write the key on an explicit click.** Writing it on every page load
   turns the feedback page into a silent log collector.
-- **Cap it.** The page carries up to 256 KB and cuts anything longer, keeping the
-  head and the newest entries. A log that needs the cap is a sign it needs
-  filtering upstream: the-stylus's 500-entry buffer measures about 75 KB.
+- **Cap it, in characters.** A line count is not a bound: the-stylus measured 42 KB
+  for a quiet session of 500 entries, 139 KB with an error every eighth line, and
+  636 KB when an error loop filled the buffer with stacks. So it bounds its buffer
+  at 500 entries **and** 128 KiB of text, dropping the oldest, and the formatted
+  log lands under about 140 KB. The page carries 256 KB and cuts anything longer,
+  keeping the head and the newest entries.
 - **`app` must match the `?app=` slug**, otherwise the page assumes it belongs
   to a different report and ignores it.
 
