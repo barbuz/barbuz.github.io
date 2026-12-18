@@ -335,14 +335,29 @@ Rules for the app side:
   the log is a token in the inbox.
 - **Only write the key on an explicit click.** Writing it on every page load
   turns the feedback page into a silent log collector.
-- **Cap it.** The page truncates at 64 KB; sending far more than that is a
-  sign the log needs filtering upstream.
+- **Cap it.** The page carries up to 256 KB and cuts anything longer, keeping the
+  head and the newest entries. A log that needs the cap is a sign it needs
+  filtering upstream: the-stylus's 500-entry buffer measures about 75 KB.
 - **`app` must match the `?app=` slug**, otherwise the page assumes it belongs
   to a different report and ignores it.
 
-the-stylus is the reference: `js/domain/diagnosticLog.js` formats and redacts,
-`js/utils/log.js` keeps the ring buffer, and the handoff is the three lines
-above next to its existing `downloadDiagnosticLog()`.
+the-stylus is the reference for a log: `js/domain/diagnosticLog.js` formats and
+redacts, `js/utils/log.js` keeps the ring buffer, and `js/domain/feedback.js`
+writes the handoff on the click that replaced its Log download.
+
+**An app that keeps no log still has something to say.** The attachment is a
+snapshot of whatever the page cannot see, labelled in the app's own words:
+`digitofono` sends its settings and build stamp (`src/lib/feedback.ts`),
+`match the gatherer` its day, guesses and phase (`src/lib/feedback.js`), and
+neither invents a ring buffer to fill the field. Two rules come with that:
+
+- **Do not send what the app promised not to.** `data tracker` has a detailed
+  log, and it is the user's browsing history, so its dashboard links to the form
+  and hands over nothing. Its page also cannot reach the key: an extension runs
+  on `moz-extension://`, not on `barbuz.github.io`.
+- **Leave the answer out while it is still the answer.** `match the gatherer`
+  names the target only once the game has ended; the page shows the text before
+  it is sent, so a mid-game report would otherwise be a peek.
 
 ## Do not
 
