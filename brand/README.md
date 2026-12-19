@@ -48,48 +48,52 @@ re-read `docs/DESIGN-NOTES.md` → "Why the rasterizer is hand-rolled".** The
 hand-rolled approach stops being exact at that point and a real renderer
 becomes the right call.
 
-## The social cards
+## The app icons
 
-Each app serves its own 512×512 Open Graph image from its own repo, at
-`https://barbuz.github.io/<app>/og.png`. The icon is the app's; the frame is the
-site's.
+Each hosted app serves its own square from its own repo, at
+`https://barbuz.github.io/<slug>/og.png`: 512×512, the app's icon at 384px,
+inset 64px, with a 0.223 corner ratio on the night ground `#0a0e17`. The icon is
+the app's; **the frame is the hub's**, and `brand/generate-og.mjs` is the
+reference for its numbers.
 
-**The frame** is the whole of the brand's contribution: the app's icon at 384px,
-centred on a 512 square with a 64px inset and an ~86px corner radius, on the
-night ground `#0a0e17`.
-
-It exists because the four icons arrive in four states — match's background is
-exactly `#0a0e17`, digitofono's `#0b0d12`, the stylus's is transparent, and
-byom's is a solid `#1d4ed8` square that stays, because that square is the app's
-identity and not a container around it. The shared ground and radius are what
-make four differently-grounded icons read as a set in a Discord server.
-
-**Why it lives in the app repo.** The only input is the app's icon, and the icon
-changes in the app's repo. Keeping the composed image here meant every icon
+**Why the image lives with the app.** The only input is the app's icon, and the
+icon changes in the app's repo. Keeping the composed image here meant every icon
 change was a second pull request, and each app's metadata depended on this
 repo's deployment. Co-locating also makes cache-busting a one-repo change: the
-app can bump a `?v=` on its own `og:image` in the same commit that replaces the
-image.
+app can bump a `?v=` on its own `og:image` in the commit that replaces the image.
 
-**Discord shows the thumbnail.** Its default layout is the small square, and a
-square image keeps it from cropping. With no image tag at all there is no
-favicon fallback: Discord shows the text-only preview. Keep `twitter:card` at
-`summary` — it is not one of Discord's layout values, so it leaves that default
-alone, and X reads it to pick its own small card. The choice is per page, not
-per platform.
+**The hub still serves one square**, `static/og/icons/data-tracker.png`, because
+the Firefox extension has no site of its own; `/feedback/` draws it at 24px
+beside the name, as it draws each hosted app's `/<slug>/og.png`. That one is
+generated here (`npm run og`; CI runs `npm run og:check` and fails on drift).
+**Edit the template, never the PNG.**
 
-**`generate-og.mjs` is parked.** Nothing imports it, no app points at its
-output, and it is not a CI gate. It still renders the compact square and a
-1200×630 card from `brand/app-icons/` and the two vendored faces under
-`brand/fonts/` (static instances, because resvg does not instance variable
-axes), so it remains the reference for the frame's numbers. The card adds the
-name in Exo 2 800 at 56px, a 13% accent glow, the b mark at 132px as the credit,
-and — where the name does not say what the app is — a mono tagline (`byom` →
-*real world maps*, `the stylus` → *for 3CB gurus*). None of that ships today.
+**There are no per-app cards.** A 1200×630 version existed and nothing embedded
+one, so it went. The hub's own card is `static/og.png`, from
+`generate-icons.mjs`; that one is in use and is not this generator's business.
 
-Run it by hand (`npm run og`) only if you decide to bring cards back, and settle
-first which repo owns the output: regenerating the hub copies while the apps
-serve their own would give two answers to the same question.
+**Why a square.** Discord's default layout is the small thumbnail, and a square
+keeps it from being cropped. `twitter:card` set to `summary` leaves that default
+alone and is there for X, which reads the same tag to pick its own small card.
+
+**Why a second generator.** `generate-icons.mjs` rasterizes the mark with a
+hand-rolled renderer that draws strokes. An app icon is somebody else's art,
+raster or vector, so it goes through `resvg`.
+
+**The tile question.** Four of the five sit on the ground or near it: match's
+and byom's backgrounds are exactly `#0a0e17`, digitofono's `#0b0d12`, the
+stylus's is transparent. The extension's is a `#1c1b22` tile, and it stays: the
+add-on's tile is its own furniture, and its mark is the accent. A tile is kept
+where it is the app's identity rather than a container.
+
+**Adding or changing an icon is cross-repo.** The app renders the square in its
+own repo — copy the frame from `generate-og.mjs`, or reuse the committed
+`og.png` — and points its `og:image` at `https://barbuz.github.io/<slug>/og.png`.
+Copy the icon to `brand/app-icons/<slug>.png` or `.svg` and record its source in
+[`app-icons/README.md`](app-icons/README.md): that copy is the reference art for
+the frame and a pin the daily drift check compares, so recopy it when an app
+ships a new icon. The extension is the exception: its square is rendered here,
+because there is no site to render it.
 
 **No `og:site_name` on an app page.** The apps are their own identities. The
 credit is the mark on the card and the line in the app; naming the site claims

@@ -20,7 +20,7 @@ An app is branded when it takes all of these:
   recorded fixed theme).
 - **The voice** from [`VOICE-NOTES.md`](./VOICE-NOTES.md).
 - **The credits line**: "made by" followed by the lockup, linking to the hub.
-- **A social card**, served from the app's own repo at `<app>/og.png`.
+- **A square social image**, served by the app itself at `/og.png`.
 - **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
   standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
   `package.json`. Add a `NOTICE` excluding the app's icons, the barbuz mark and
@@ -94,9 +94,6 @@ The tokens name the families; the app loads them. Use Google Fonts with
 Include only the families the app can show: a barbuz-only app needs Exo 2
 and JetBrains Mono; a Leo-only app needs Instrument Serif, Instrument Sans and
 JetBrains Mono; an app with a day/night switch needs both.
-
-`brand/fonts/` in the hub holds **static instances for the OG rasterizer only**.
-Do not ship them.
 
 ## 3. Resolve day/night before first paint
 
@@ -250,7 +247,7 @@ The source link and the tip link usually sit beside it, separated by `·`:
   (`{ name: "barbuz", url: "https://barbuz.github.io" }`) and `homepage_url`.
   `about:addons` and the store listing show both.
 
-## 6. Head metadata and the social card
+## 6. Head metadata and the social image
 
 ```html
 <meta property="og:type" content="website" />
@@ -264,35 +261,88 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta name="twitter:card" content="summary" />
 ```
 
-This is what every current app ships. Discord's default layout is the small
-thumbnail; a square image keeps it a clean icon. `twitter:card` set to `summary`
-is not one of Discord's layout values, so it leaves that default alone; it is
-there for X, which uses it to choose its own small card. The choice is per page,
-not per platform: one page cannot be a large card on X and a thumbnail on
-Discord.
-
-**The image lives in the app's repo.** Its only input is the app's icon, and the
-icon changes there, so an icon change and its preview are one commit. Render the
-icon at 384px on a 512×512 `#0a0e17` canvas, centred with a 64px inset and an
-~86px corner radius, then commit it where the build serves the site root:
-
-- a Vite app: `public/og.png`, which lands at `dist/og.png`
-- no build step: `og.png` beside `index.html`
-
-Point `og:image` at `https://barbuz.github.io/<app>/og.png` and keep
-`og:image:width` and `og:image:height` at 512. `brand/generate-og.mjs` in the hub
-renders exactly this frame and is the reference if you want to match it pixel
-for pixel; it is parked, so do not add its output back to the hub.
-
-If the image is replaced later, bump a `?v=` on the tag in the same commit.
-Scrapers cache by URL, and the app repo is now the one place that can be fixed.
+The image lives in the app's repo, because the icon is its only input and it
+changes there; the frame is the hub's. `/feedback/` draws the app's
+`/<slug>/og.png` beside its name, and the app is deployed whenever that page can
+be reached, since the link into it lives in the app. Discord's default layout is
+the small thumbnail, and a square keeps it a clean icon. `twitter:card` set to
+`summary` is not one of Discord's layout values, so it leaves that default
+alone; it is there for X, which uses it to choose its own small card.
 
 **No `og:site_name`.** The app is its own identity, not a page of the barbuz
 site. The credits line is the only brand it shares.
 
+The square is rendered **in the app's repo**, from the frame in
+`brand/generate-og.mjs` (icon at 384px, 64px inset, 0.223 corner ratio, ground
+`#0a0e17`; the script is small and worth copying):
+
+1. Render `og.png` at the app's `public/` root and commit it.
+2. Point the app's `og:image` at `https://barbuz.github.io/<slug>/og.png`.
+3. Copy the app's icon into `barbuz/barbuz.github.io` at
+   `brand/app-icons/<slug>.png` or `<slug>.svg`, and record its source in
+   `brand/app-icons/README.md`. That copy is the reference art for the frame.
+
+Step 3 is a manual copy, so a daily workflow watches the app repos instead: it
+compares each copy with its source and opens an issue when one drifts. When that
+issue arrives, copy the new file and have the app re-render its square.
+
 Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a
 lowercase label naming what the app is, not its technology.
+
+Then teach `/feedback/` its face: add an entry to `src/lib/apps.ts` with the
+display name, the icon (`/<slug>/og.png`, the square the app serves; the
+extension uses `/og/icons/data-tracker.png`, the one the hub renders) and a
+placeholder in the app's voice. Write the placeholder as the
+first line of a real report and let it be slightly silly — it is the only
+example the reader gets, and a dry one gets a dry report. A slug that is
+missing there is not fatal: the page falls back to the boxed slug.
+
+## 7. Handing over a log
+
+Every app already knows more than the reader will type: the version, which
+deployment, the error at the end of the log. `/feedback/` takes it, if the app
+leaves it in `localStorage` under one key before linking across. The apps share
+`barbuz.github.io`, so the origin matches and the key survives the hop.
+
+```js
+// on the click that means "send feedback", not on every page load: the page
+// only reads the key when someone has just asked it to carry a report.
+const attachment = {
+  app: 'the-stylus',        // must match ?app= below, or the page drops it
+  at: Date.now(),           // the page ignores anything older than 2 hours
+  version: APP_VERSION,     // optional, shown beside the name
+  label: 'diagnostic log',  // what it is, in the app's own words
+  text: buildDiagnosticLog() // the string the app already formats and redacts
+};
+localStorage.setItem('barbuz_feedback_attachment', JSON.stringify(attachment));
+location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
+```
+
+The page reads it once on mount, shows the label, size and age, offers a
+preview, and lets the reader untick or remove it before sending. It sends the
+text as one field of the report and clears the key on success, so the next
+report does not carry a stale log.
+
+The log only appears in a **bug report**. The page asks which kind first
+(*report a bug* / *tell me something*), and only a bug carries the browser
+details and the log; a note sends what the reader typed and nothing else. So
+the log is the reason to say "bug", not a passenger on every message.
+
+Rules for the app side:
+
+- **Redact at capture, not here.** The page sends what it is given; a token in
+  the log is a token in the inbox.
+- **Only write the key on an explicit click.** Writing it on every page load
+  turns the feedback page into a silent log collector.
+- **Cap it.** The page truncates at 64 KB; sending far more than that is a
+  sign the log needs filtering upstream.
+- **`app` must match the `?app=` slug**, otherwise the page assumes it belongs
+  to a different report and ignores it.
+
+the-stylus is the reference: `js/domain/diagnosticLog.js` formats and redacts,
+`js/utils/log.js` keeps the ring buffer, and the handoff is the three lines
+above next to its existing `downloadDiagnosticLog()`.
 
 ## Do not
 

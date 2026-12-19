@@ -43,8 +43,8 @@ The rules a new colour or component has to survive:
 | `brand/tokens.css`, `brand/tokens.js` | Generated. Never hand-edit. |
 | `brand/mark.mjs` | The mark's geometry and the SVG builders. |
 | `brand/generate-icons.mjs` | Rasterizes the mark into the favicon and icon set. |
-| `brand/generate-og.mjs` | Renders the social-card template: the compact 512 square and a 1200×630 card. **Parked** — no app points at its output; it is kept as the reference for the frame's numbers. |
-| `brand/app-icons/` | Copies of each app's own icon, the parked generator's inputs. |
+| `brand/generate-og.mjs` | Renders `static/og/icons/data-tracker.png`, the one app square the hub serves. |
+| `brand/app-icons/` | Copies of each app's own icon: the frame's reference art and the drift check's pins. |
 | `static/papers/` | The Leo face's publications, self-hosted. |
 
 ```bash
@@ -53,7 +53,8 @@ npm run tokens:check    # CI: fail on drift
 npm run icons           # regenerate the favicon and icon set
 npm run icons:check     # CI: fail on drift
 npm run mark:check      # CI: fail if a mark path draws across a gap
-npm run og              # render the parked social-card template (hand-run)
+npm run og              # regenerate the app icon squares
+npm run og:check        # CI: fail on drift
 ```
 
 ## What every app takes
@@ -66,9 +67,10 @@ npm run og              # render the parked social-card template (hand-run)
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by" followed by the lockup, linking to the hub.
   Placement is the app's own call.
-- A social image **served from the app's own repo** at `<app>/og.png`: 512×512,
-  the app's icon at 384px on the `#0a0e17` ground, 64px inset, ~86px radius. The
-  frame is shared; the image is the app's.
+- A square social image served by the app itself:
+  `https://barbuz.github.io/<slug>/og.png`, rendered in the app's repo on the
+  hub's frame. The extension is the exception: no site, so the hub serves its
+  square.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.
@@ -80,12 +82,12 @@ shared `b` is the hub identity, not an app mark.
 
 | App | What it takes | Particular attention |
 |---|---|---|
-| `match-the-gatherer` | Tokens, type, day/night, credit, OG card | The reference port: full stack, nothing special. |
-| `byom` | Tokens, type, day/night, credit, OG card | Its icon is a solid `#1d4ed8` square. Keep it — that tile is the app's identity, not a container. The OG card carries a tagline. |
-| `digitofono` | Tokens, type, day/night, credit, OG card | Keeps its expressive UI. The OG card is name-only. |
-| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. The OG card carries a tagline. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
+| `match-the-gatherer` | Tokens, type, day/night, credit, app icon | The reference port: full stack, nothing special. |
+| `byom` | Tokens, type, day/night, credit, app icon | Its icon is a paper map on the ground; the pin is the only colour. Take the icon as the app ships it. |
+| `digitofono` | Tokens, type, day/night, credit, app icon | Keeps its expressive UI. |
+| `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
 | `firefox-data-tracker` | Icons from the shared mark, manifest credit | Not branded UI: Firefox's own palette and type, dark only, no credits line. The credit is in the manifest — `developer` (name + hub URL) and `homepage_url` — which `about:addons` and the AMO listing show. |
-| this hub | Everything | Source of truth. Hosts the tokens, mark, OG cards and papers. |
+| this hub | Everything | Source of truth. Hosts the tokens, mark, app icons and papers. |
 
 ## Rules that are easy to break
 
@@ -121,7 +123,8 @@ version:
 3. Write the copy in the app's register, following `VOICE-NOTES.md`.
 4. Add day/night, resolved before first paint.
 5. Add the credits line and a link back to the hub.
-6. Copy the app's icon into `brand/app-icons/` and run `npm run og`.
+6. Render the square at `/og.png` (frame: `brand/generate-og.mjs`) and copy the
+   app's icon into `brand/app-icons/`.
 7. Declare the card with an absolute `og:image` and **no** `og:site_name`.
 8. Re-check contrast against that app's actual backgrounds.
 9. Link the app from the hub's `apps` / `tools` arrays in

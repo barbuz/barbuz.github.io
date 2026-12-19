@@ -1,21 +1,24 @@
-# App icons for the social cards
+# App icons
 
-These are **copies** of each app's own icon, not new artwork. `brand/generate-og.mjs`
-reads them to render the card template; the apps serve their own icons, and their
-own `og.png`, from their own repos.
-
-The generator is **parked**: nothing ships its output and it is not a CI gate. The
-copies are kept so it still runs if a card comes back.
+These are **copies** of each app's own icon, not new artwork. Each app renders
+its own `og.png` on the hub's frame (`brand/generate-og.mjs` is the reference),
+and the copies here are that frame's reference art and the pins a daily workflow
+compares with the app repos. `brand/generate-og.mjs` reads `data-tracker.png` to
+build `static/og/icons/data-tracker.png`, the one square the hub serves, because
+the extension has no site of its own.
 
 | File | Copied from |
 |---|---|
 | `match-the-gatherer.png` | `match-the-gatherer/public/icons/icon-512.png` |
-| `byom.svg` | `byom/public/icon-512.svg` |
+| `byom.svg` | `byom/public/favicon.svg` |
 | `digitofono.svg` | `digitofono/public/favicon.svg` |
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
+| `data-tracker.png` | `firefox-data-tracker/src/icons/icon-128.png` |
 
-If an app changes its icon, its own `og.png` is the file that has to change. Copy
-the new icon here too if you want the parked generator to stay current.
+If an app changes its icon, copy the new file here, and the app re-renders its
+own `og.png`. A daily workflow compares these copies with the sources and opens
+an issue when one drifts; `bash brand/check-icon-drift.sh` runs the same
+comparison by hand.
 
 **Licensing note:** `the-stylus.png` is Magic: The Gathering card art, and the app
 is unofficial fan content. Wizards' Fan Content Policy permits exactly that —
@@ -24,8 +27,12 @@ yes — provided the content stays free to access and uses none of their logos o
 trademarks as its own branding. The one obligation the policy adds is a
 disclaimer, and that belongs on the app's own page rather than in this repo.
 
-Three of the four icons already sit on the card's ground: `match-the-gatherer.png`
-has a `#0a0e17` background (exactly the card ground), `digitofono.svg` has
-`#0b0d12`, and `the-stylus.png` is transparent. Only `byom.svg` carries a visible
-tile — a solid `#1d4ed8` square — and it is kept, because that tile is the app's
-identity rather than a container.
+Four of the five sit on the ground or close to it: `match-the-gatherer.png` and
+`byom.svg` are `#0a0e17` (exactly the card ground), `digitofono.svg` is
+`#0b0d12`, and `the-stylus.png` is transparent. `data-tracker.png` carries a
+`#1c1b22` tile and keeps it — the extension is a Firefox add-on and its tile is
+its own furniture, with the mark in the accent.
+
+`data-tracker.png` is 128px, the largest the extension ships. The square is
+384px of drawing, so it is upscaled; the art is flat, so it holds, but a larger
+source would be better if the extension ever has one.

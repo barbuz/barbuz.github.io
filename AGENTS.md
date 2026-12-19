@@ -49,7 +49,9 @@ npm run dev      # local dev
 npm run build    # static output in build/
 npm run check    # svelte-check
 npm run preview  # preview the production build
-npm run og       # render the parked social-card template into static/og/
+npm run og       # re-render static/og/icons/data-tracker.png (the extension)
+
+bash brand/check-icon-drift.sh   # compare the icon copies with the app repos
 ```
 
 `build/` is gitignored; serve it with `python3 -m http.server` for a quick
@@ -111,6 +113,45 @@ that are easy to break live here:
 - **Papers in `static/papers/` are self-hosted.** Never host a publisher's
   typeset PDF that is not open access; the `PDF` tag replaces `↗` on those
   entries.
+- **`/feedback/` is the one intake for every app, and it has two modes.** With
+  an app named — `?app=`, or a same-origin referrer that is not `feedback` or
+  `thanks` — the reader chooses **report a bug** or **tell me something**. The
+  app shows as its icon and name, not as a field, and is **not removable**: it
+  named itself in the URL, so it is a fact about the report, not an attachment.
+  The prompt follows the mode: *what happened*, or *what do you want to tell
+  me*. **Only a bug report carries attachments** — referrer, browser and
+  viewport, each shown before sending and excludable, plus the app's log. With
+  no app there is no bug to report: no mode choice, no app line, no
+  attachments, and the page is the note. Either way it is a standalone page
+  like `/thanks`: `noindex`, no flip shell.
+- **`src/lib/apps.ts` is what makes the app line possible.** It holds, per
+  slug, the display name, the icon (`/<slug>/og.png`, the app's own art on the
+  brand ground, so it needs no tile; the extension's is
+  `/og/icons/data-tracker.png`) and a placeholder in
+  the app's voice — slightly silly on purpose, because the page is asking a
+  person to describe a broken thing. It is **not** the hub's list of record;
+  that one is in `BarbuzFace.svelte`. A slug missing here is not an error: the
+  page falls back to the boxed slug and a plain placeholder, so the two lists
+  can drift without breaking.
+- **Delivery is Web3Forms.** A `POST` of JSON to `api.web3forms.com/submit`
+  with the site's `ACCESS_KEY` at the top of the component, which turns the
+  submission into mail. The key is public by design and belongs to one
+  destination address, so it is not kekomago's. A rejected or unreachable POST
+  falls back to "copy the report", which is the only path that needs no third
+  party. No analytics, no cookies, no required email — that is the point of the
+  page, not an oversight.
+- **Pictures go by mail.** A `mailto:` link under the field composes the report
+  for the reader's client, which is the only attachment UI the page has: a form
+  POST cannot carry a file, and Web3Forms' uploads are a paid feature. It
+  deliberately sends no log — a mailto: URL has nowhere to put 60 KB. It is a
+  route for one job, not a second delivery path.
+- **An app attaches its log through `localStorage`.** The apps share
+  `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
+  (`{app, at, version, label, text}`) on an explicit "send feedback" click and
+  links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
+  reader read or drop it. **`?app=` is required** — the page reads the key only
+  when an app is named, and clears it once the report is sent. Contract and the
+  the-stylus example: `docs/NEW-APP.md` → "Handing over a log".
 
 ## The mark
 
@@ -143,20 +184,32 @@ Page-side detail (the `Wordmark` component, the 28px default and
 `brand/mark.d.mts`) is in `docs/PAGE-NOTES.md` → "The mark on the page".
 Reasoning and the full argument: `docs/DESIGN-NOTES.md` → "The mark".
 
-## The social cards
+## The app icons
 
-Each app serves its own 512×512 Open Graph image from its own repo, at
-`https://barbuz.github.io/<app>/og.png`. The icon is the app's; the frame is the
-site's: the icon at 384px on the `#0a0e17` ground, 64px inset, ~86px radius. The
-frame is what makes four differently-grounded icons read as a set in a Discord
-server.
+Each hosted app serves its own square from its own repo:
+`https://barbuz.github.io/<slug>/og.png`, 512×512, the app's icon at 384px on the
+night ground. The icon is the app's, **the frame is the hub's**, and
+`brand/generate-og.mjs` is the reference for its numbers. `/feedback/` draws a
+hosted app's `/<slug>/og.png` at 24px beside its name — the app is deployed, so
+the image is there. A square keeps Discord's default thumbnail from cropping.
 
-It lives with the app because the icon does, so an icon change and its preview
-are one commit, and each app can bump a `?v=` on its own `og:image`.
-`brand/generate-og.mjs` is **parked, not deleted**: nothing imports it, no app
-points at its output, and it is no longer a CI gate. It remains the reference
-for the frame's numbers, and the starting point if a card ever comes back.
-Details: [`brand/README.md`](brand/README.md) → "The social cards".
+**The hub serves exactly one square**: `static/og/icons/data-tracker.png`, for
+the Firefox extension, which has no site of its own to render one.
+
+**The per-app 1200×630 cards are gone.** Nothing embedded one: the apps point at
+a square, and the hub's own card is `static/og.png`, a different image from a
+different generator (`generate-icons.mjs`). Do not bring the cards back without a
+page that uses one.
+
+That one is rendered by `brand/generate-og.mjs` (`npm run og`); CI runs
+`npm run og:check` and fails if it is stale. **Edit the template, never the
+PNG.** Icons are pins in `brand/app-icons/`: the reference art for the frame, and
+what a daily workflow compares with the app repos (`brand/check-icon-drift.sh`,
+which is also what you run by hand). When it fires, copy the new file into
+`brand/app-icons/` and let the app re-render its own square. Adding or changing
+an icon is a cross-repo job: the image is the app's, the frame is this repo's.
+Steps and the tile question: [`brand/README.md`](brand/README.md) → "The app
+icons".
 
 **No `og:site_name` on an app page.** The apps are their own identities. The
 credits line is the only brand they share; naming the site claims more than a
@@ -210,8 +263,10 @@ choreography and the vendored country outlines are in
   cross-face link **at the foot of the page**, so the pair is symmetric by
   position: barbuz's closes its About (its last section), Leo's sits in a
   headless `.section--aside` above Contact. The tip jar is the **second
-  paragraph of About**, not a section of its own: About has to stay the last
-  section so the cross-face link keeps closing the page.
+  paragraph of About**, not a section of its own, and a one-line link to
+  `/feedback/` is the third: About has to stay the last section so the
+  cross-face link keeps closing the page, and the maker face gets a route
+  without a Contact button.
 - **A flip drops the URL hash.** `setPersona` writes `/?leo` / `/` with no
   `#anchor`: a flip is not a jump to a section, and the anchor belongs to the
   face being left, so it must not survive the turn.

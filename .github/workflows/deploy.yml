@@ -36,6 +36,10 @@ jobs:
     - name: Check generated icons are current
       run: npm run icons:check
 
+    # Fail if an app icon changed without regenerating the squares.
+    - name: Check generated app icons are current
+      run: npm run og:check
+
     # Fail if a mark path loses an `M` and draws across a gap between strokes.
     - name: Check the mark paths
       run: npm run mark:check
