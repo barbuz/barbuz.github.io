@@ -322,7 +322,9 @@ location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
 ```
 
 The page reads it once on mount, shows the label, size and age, offers a
-preview, and lets the reader untick or remove it before sending. It sends the
+preview, and lets the reader untick it before sending. The label is also a
+download: clicking it saves the log as `<app>-<label>-<date>.txt`, so a report
+can carry the file instead of the text. It sends the
 text as part of the report and clears the key on success, so the next report
 does not carry a stale log. The reader can switch the report to another app
 from the title, and the log goes with the app that wrote it: the page drops it

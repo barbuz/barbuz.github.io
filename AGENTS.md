@@ -157,7 +157,9 @@ that are easy to break live here:
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
   links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
-  reader read or drop it. A log that names its app is read whatever the URL
+  reader read it, download it as a `.txt` (the name is the link), or untick it
+  out of the report. There is no separate "remove": unticking is the only
+  decision the reader has to make, and sending clears the key either way. A log that names its app is read whatever the URL
   says; one that does not is trusted only when `?app=` named an app, so it
   cannot follow a reader to a report about something else. The key is cleared
   once the report is sent. Contract and the-stylus example: `docs/NEW-APP.md` →

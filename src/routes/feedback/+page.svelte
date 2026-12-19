@@ -45,7 +45,7 @@
     slug: 'barbuz',
     name: 'barbuz',
     icon: '/icon-192.png',
-    placeholder: 'the map kept moving while I was reading the last stop'
+    placeholder: 'I tried to report a bug but the bug reporter bugged the report'
   };
 
   const TARGETS: Target[] = [
@@ -95,6 +95,15 @@
       : [{ slug: app, name: app, icon: '', placeholder: '' }, ...TARGETS]
   );
   const log = $derived(held && held.for === app ? held.data : null);
+  // The log as a file, so the name is a real download and not a script that
+  // assembles one on click. One URL per attachment, revoked with it.
+  let logFile = $state('');
+  $effect(() => {
+    if (!log) return;
+    const url = URL.createObjectURL(new Blob([log.text], { type: 'text/plain;charset=utf-8' }));
+    logFile = url;
+    return () => URL.revokeObjectURL(url);
+  });
   const isBug = $derived(kind === 'bug');
   const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
   const placeholder = $derived(
@@ -105,7 +114,7 @@
   const lede = $derived(
     isBug
       ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
-      : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how your day has been so far."
+      : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how has your day been so far."
   );
   const subject = $derived(`feedback: ${name} (${isBug ? 'bug' : 'note'})`);
   const remaining = $derived(MAX - message.length);
@@ -138,6 +147,19 @@
   function size(text: string): string {
     const bytes = new TextEncoder().encode(text).length;
     return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
+  /** `the-stylus-diagnostic-log-2026-12-18.txt`: the app, what it is, when. */
+  function fileName(attachment: Attachment, fallback: string): string {
+    const slug = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    const when = new Date(attachment.at).toISOString().slice(0, 10);
+    return [slug(attachment.app || fallback) || 'log', slug(attachment.label) || 'log', when].join(
+      '-'
+    ) + '.txt';
   }
 
   function age(at: number): string {
@@ -549,13 +571,19 @@
             {#if log}
               <div class="log">
                 <div class="log__head">
-                  <span class="log__name" class:log__name--off={!includeLog}>
+                  <a
+                    class="log__name"
+                    class:log__name--off={!includeLog}
+                    href={logFile || undefined}
+                    download={fileName(log, app)}
+                    title="download the log as a text file"
+                  >
                     {log.label}{log.app ? ` · ${log.app}` : ''}{log.version
                       ? ` ${log.version}`
                       : ''}
-                  </span>
+                    <span class="sr-only">(download)</span>
+                  </a>
                   <span class="log__meta">{size(log.text)} · {age(log.at)}</span>
-                  <button class="log__drop" type="button" onclick={clearLog}>remove</button>
                 </div>
                 <details class="log__peek">
                   <summary>preview</summary>
@@ -1044,6 +1072,13 @@
     font-size: 0.72rem;
     letter-spacing: 0.06em;
     color: var(--text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .log__name:hover {
+    color: var(--accent);
   }
 
   .log__name--off {
@@ -1056,25 +1091,6 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
-  }
-
-  .log__drop {
-    margin-left: auto;
-    padding: 0.1rem 0;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  .log__drop:hover {
-    color: var(--accent);
   }
 
   .log__peek {
