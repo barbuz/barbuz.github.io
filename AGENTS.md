@@ -124,6 +124,10 @@ that are easy to break live here:
   follows the mode: *what happened*, or *what do you want to tell me*. **The
   mode sits above the lede**, because the lede is the one piece of copy the mode
   rewrites: a consequence cannot be printed above the control that changes it.
+  Both are linkable: `?app=<slug>` names the app and `?kind=note` opens **tell me
+  something** instead of a bug report, so an app can offer "say hello" as a link
+  as well as "report a bug". The default mode is left out of the URL, and
+  switching either control rewrites the query with the other one kept.
   **Only a bug report carries attachments** — referrer, browser and viewport, each shown
   before sending and excludable, plus the app's log. It is a standalone page
   like `/thanks`: `noindex`, no flip shell.
@@ -133,8 +137,9 @@ that are easy to break live here:
   the reader switches away, though kept in memory so switching back finds it.
   One app's log cannot ride on another's bug, and a reload cannot resurrect it.
 - **`src/lib/apps.ts` is what makes the chip possible.** It holds, per slug,
-  the display name, the icon (`/<slug>/og.png`, the app's own art on the brand
-  ground, so it needs no tile; the extension's is `/og/icons/data-tracker.png`)
+  the display name, the icon (absolute `https://barbuz.github.io/<slug>/og.png`,
+  the app's own art on the brand ground, so it needs no tile; the extension's is
+  `/og/icons/data-tracker.png`, local because it has no site)
   and a placeholder in the app's voice — slightly silly on purpose, because the
   page is asking a person to describe a broken thing. It is **not** the hub's
   list of record; that one is in `BarbuzFace.svelte`. A slug missing here is not
@@ -158,14 +163,15 @@ that are easy to break live here:
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
-  links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
-  reader read it, download it as a `.txt` (the name is the link), or untick it
-  out of the report. There is no separate "remove": unticking is the only
-  decision the reader has to make, and sending clears the key either way. A log that names its app is read whatever the URL
-  says; one that does not is trusted only when `?app=` named an app, so it
-  cannot follow a reader to a report about something else. The key is cleared
-  once the report is sent. Contract and the-stylus example: `docs/NEW-APP.md` →
-  "Handing over a log".
+  links to `/feedback/?app=<slug>` (`&kind=note` for an invitation rather than a
+  report); the page reads it, frames it, and lets the reader read it, download
+  it as a `.txt` (the name is the link), or untick it out of the report. There
+  is no separate "remove": unticking is the only decision the reader has to
+  make, and sending clears the key either way. A log that names its app is read
+  whatever the URL says; one that does not is trusted only when `?app=` named an
+  app, so it cannot follow a reader to a report about something else. The key is
+  cleared once the report is sent. Contract and the-stylus example:
+  `docs/NEW-APP.md` → "Handing over a log".
 
 ## The mark
 
@@ -204,8 +210,10 @@ Each hosted app serves its own square from its own repo:
 `https://barbuz.github.io/<slug>/og.png`, 512×512, the app's icon at 384px on the
 night ground. The icon is the app's, **the frame is the hub's**, and
 `brand/generate-og.mjs` is the reference for its numbers. `/feedback/` draws a
-hosted app's `/<slug>/og.png` at 24px beside its name — the app is deployed, so
-the image is there. A square keeps Discord's default thumbnail from cropping.
+hosted app's square in its heading chip at 48px and in the app menu at 24px, by
+**absolute URL** — the same request as a path in production, and one that still
+resolves in a local build, where the app's deployment is the only copy. A square
+keeps Discord's default thumbnail from cropping.
 
 **The hub serves exactly one square**: `static/og/icons/data-tracker.png`, for
 the Firefox extension, which has no site of its own to render one.

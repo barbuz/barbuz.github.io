@@ -263,8 +263,9 @@ The source link and the tip link usually sit beside it, separated by `·`:
 
 The image lives in the app's repo, because the icon is its only input and it
 changes there; the frame is the hub's. `/feedback/` draws the app's
-`/<slug>/og.png` beside its name, and the app is deployed whenever that page can
-be reached, since the link into it lives in the app. Discord's default layout is
+`/<slug>/og.png` beside its name — by absolute URL, so a local hub build shows
+it too — and the app is deployed whenever that page can be reached, since the
+link into it lives in the app. Discord's default layout is
 the small thumbnail, and a square keeps it a clean icon. `twitter:card` set to
 `summary` is not one of Discord's layout values, so it leaves that default
 alone; it is there for X, which uses it to choose its own small card.
@@ -291,8 +292,9 @@ Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 lowercase label naming what the app is, not its technology.
 
 Then teach `/feedback/` its face: add an entry to `src/lib/apps.ts` with the
-display name, the icon (`/<slug>/og.png`, the square the app serves; the
-extension uses `/og/icons/data-tracker.png`, the one the hub renders) and a
+display name, the icon (absolute `https://barbuz.github.io/<slug>/og.png`, the
+square the app serves; the extension uses `/og/icons/data-tracker.png`, the one
+the hub renders) and a
 placeholder in the app's voice. Write the placeholder as the
 first line of a real report and let it be slightly silly — it is the only
 example the reader gets, and a dry one gets a dry report. That entry is also
@@ -320,6 +322,9 @@ const attachment = {
 localStorage.setItem('barbuz_feedback_attachment', JSON.stringify(attachment));
 location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
 ```
+
+`&kind=note` opens the page asking for something rather than reporting a bug, so
+an app that offers "say hello" can link there instead of to its bug link.
 
 The page reads it once on mount, shows the label, size and age, offers a
 preview, and lets the reader untick it before sending. The label is also a

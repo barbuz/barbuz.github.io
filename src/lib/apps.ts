@@ -9,30 +9,35 @@ export type AppInfo = {
   name: string;
   /** The app's square, 512×512: its own art on the brand ground, so it sits on
       the page with no tile of its own. A hosted app serves it from its own
-      deployment; the extension has no site, so its copy lives in this repo. */
+      deployment, by absolute URL — the same request as a path in production,
+      and one that still resolves in a local build. The extension has no site,
+      so its copy lives in this repo. */
   icon: string;
   placeholder: string;
 };
 
+/** The hub's origin, spelled out because the app squares are absolute. */
+const HUB = 'https://barbuz.github.io';
+
 export const APPS: Record<string, AppInfo> = {
   byom: {
     name: 'byom',
-    icon: '/byom/og.png',
+    icon: `${HUB}/byom/og.png`,
     placeholder: 'my pin landed in the sea, roughly where a lighthouse is not'
   },
   digitofono: {
     name: 'digitofono',
-    icon: '/digitofono/og.png',
+    icon: `${HUB}/digitofono/og.png`,
     placeholder: 'it only plays sad notes since I dropped my phone in the bath'
   },
   'match-the-gatherer': {
     name: 'match the gatherer',
-    icon: '/match-the-gatherer/og.png',
+    icon: `${HUB}/match-the-gatherer/og.png`,
     placeholder: 'I asked for a hint twice and the app mocked me'
   },
   'the-stylus': {
     name: 'the stylus',
-    icon: '/the-stylus/og.png',
+    icon: `${HUB}/the-stylus/og.png`,
     placeholder: 'all the cards have turned into Thallids'
   },
   'data-tracker': {

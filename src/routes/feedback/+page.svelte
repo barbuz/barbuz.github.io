@@ -233,6 +233,23 @@
    * (switching back finds it again) but taken out of storage, so a reload cannot
    * hand one app's log to another's report.
    */
+  /**
+   * Write the shareable state back to the URL: which app, and which mode. The
+   * default mode is left out, so a bare `?app=<slug>` still means a bug report.
+   */
+  function syncUrl() {
+    const params = new URLSearchParams();
+    if (app) params.set('app', app);
+    if (kind !== 'bug') params.set('kind', kind);
+    const query = params.toString();
+    history.replaceState(null, '', query ? `?${query}` : location.pathname);
+  }
+
+  function setKind(value: Kind) {
+    kind = value;
+    syncUrl();
+  }
+
   function choose(slug: string) {
     menuOpen = false;
     // The chosen item is about to leave the DOM, so focus would fall to the
@@ -240,7 +257,7 @@
     trigger?.focus();
     if (slug === app) return;
     app = slug;
-    history.replaceState(null, '', `?app=${slug}`);
+    syncUrl();
     if (held && held.for !== slug) {
       try {
         localStorage.removeItem(LOG_KEY);
@@ -296,6 +313,11 @@
 
     const slug = (params.get('app') ?? '').toLowerCase();
     if (/^[a-z0-9-]{1,40}$/.test(slug)) app = slug;
+
+    // `?kind=note` opens the page asking for something rather than reporting
+    // something, which is what a link from an app's "say hello" would want.
+    const asked = params.get('kind');
+    if (KINDS.some((k) => k.value === asked)) kind = asked as Kind;
 
     // The apps are same-origin, so a click from one sends its full URL. That is
     // the useful half of "which page", and it names the app when `?app=` is
@@ -522,7 +544,13 @@
             <legend class="sr-only">what kind</legend>
             {#each KINDS as k}
               <label class="chip" class:chip--on={kind === k.value}>
-                <input type="radio" name="kind" value={k.value} bind:group={kind} />
+                <input
+                  type="radio"
+                  name="kind"
+                  value={k.value}
+                  checked={kind === k.value}
+                  onchange={() => setKind(k.value)}
+                />
                 <span>{k.label}</span>
               </label>
             {/each}
