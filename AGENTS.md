@@ -299,6 +299,18 @@ choreography and the vendored country outlines are in
   Firefox extension is the exception: no line in the UI, because a line there
   proves nothing a fork could not copy; its `developer` and `homepage_url`
   manifest fields carry the credit instead.
+- **A bug link carries a log, and one log belongs to one screen.** Every app
+  with a page carries a **Report a bug** that writes its log and then links to
+  `/feedback/?app=<slug>`; the label says what the log is. An app with a second
+  place a fault appears gets a second bug link with a log written for that
+  screen — `byom`'s map menu carries the map's log (transform, points, the fix,
+  the view) and its map list's footer carries the library log (every map, the
+  section counts, storage) — because a report from the list cannot describe a
+  transform it never had. A notes link (`&kind=note`) is the optional one and
+  carries nothing: `byom`'s guide and `match the gatherer`'s info overlay have
+  one, and `the-stylus` does not, because a session can fail while signing in,
+  while the pod list loads or inside a deck, so both of its links are bug
+  reports. Detail: `docs/NEW-APP.md` → "Where the link goes".
 - State lives in `src/lib/persona.svelte.ts` (`$state` runes), shared by the
   toggle and the flip shell.
 - `JourneyMap.svelte` is imported in the browser only: MapLibre touches

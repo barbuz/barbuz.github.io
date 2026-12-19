@@ -359,6 +359,34 @@ the-stylus is the reference for a log: `js/domain/diagnosticLog.js` formats and
 redacts, `js/utils/log.js` keeps the ring buffer, and `js/domain/feedback.js`
 writes the handoff on the click that replaced its Log download.
 
+### Where the link goes, and one log per screen
+
+Put the link where the fault is seen: the person reporting has that screen's
+state in front of them, and that state is what the log should carry. An app with
+two screens where things go wrong gets two bug links, each with its own
+formatter and its own label.
+
+| App | Where the link is | Label | What the log carries |
+|---|---|---|---|
+| `byom` | the map's menu | `diagnostic log` | the debug screen: transform, points, the fix, the view |
+| `byom` | the map list's footer | `library log` | every map with its footprint, the section counts, storage |
+| `the-stylus` | the analysis screen and the footer | `diagnostic log` | the redacted ring buffer |
+| `match the gatherer` | the footer | `game state` | the day, the guesses, the phase |
+
+- **One log per screen, not one log for the app.** A report from the map list
+  cannot describe a transform that was never open, and a report from a map
+  cannot say how many maps the list drew. `byom` writes two formatters for this
+  reason — `formatDiagnosticLog` for a map, `formatLibraryLog` for the list —
+  and names each in the label. The page prints the label as it arrives, so a new
+  name needs no change on the hub.
+- **A second bug link is allowed; a notes link is optional.** `&kind=note` is
+  for an app that wants to invite a message where a bug link would be wrong, and
+  it carries nothing. `the-stylus` has no notes link: a session can fail while
+  signing in, while the pod list loads, or inside a deck, and every one of those
+  reports is better with the log in it, so both of its buttons are bug reports.
+  `byom` and `match the gatherer` keep one notes link each, at the end of a
+  guide, where the reader is being told what the app does rather than using it.
+
 **An app that keeps no log still has something to say.** The attachment is a
 snapshot of whatever the page cannot see, labelled in the app's own words:
 `digitofono` sends its settings and build stamp (`src/lib/feedback.ts`),
