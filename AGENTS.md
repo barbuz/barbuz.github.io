@@ -113,33 +113,41 @@ that are easy to break live here:
 - **Papers in `static/papers/` are self-hosted.** Never host a publisher's
   typeset PDF that is not open access; the `PDF` tag replaces `↗` on those
   entries.
-- **`/feedback/` is the one intake for every app, and it has two modes.** With
-  an app named — `?app=`, or a same-origin referrer that is not `feedback` or
-  `thanks` — the reader chooses **report a bug** or **tell me something**. The
-  app shows as its icon and name, not as a field, and is **not removable**: it
-  named itself in the URL, so it is a fact about the report, not an attachment.
-  The prompt follows the mode: *what happened*, or *what do you want to tell
-  me*. **Only a bug report carries attachments** — referrer, browser and
-  viewport, each shown before sending and excludable, plus the app's log. With
-  no app there is no bug to report: no mode choice, no app line, no
-  attachments, and the page is the note. Either way it is a standalone page
+- **`/feedback/` is the one intake for every app, and the app is in the
+  title.** The heading reads **feedback for** and then a chip of the app's icon
+  and name, in the title's own type at about half its size, outlined in the
+  accent: a border that says "this is a control" carries meaning, and the
+  hairline is deliberately below 3:1. The chip opens a menu of every app plus
+  **barbuz** — the hub itself, generic feedback, and the default when the URL
+  names nothing — and choosing writes `?app=<slug>` back to the URL. Under it
+  the reader chooses **report a bug** or **tell me something**; the prompt
+  follows the mode: *what happened*, or *what do you want to tell me*. **Only a
+  bug report carries attachments** — referrer, browser and viewport, each shown
+  before sending and excludable, plus the app's log. It is a standalone page
   like `/thanks`: `noindex`, no flip shell.
-- **`src/lib/apps.ts` is what makes the app line possible.** It holds, per
-  slug, the display name, the icon (`/<slug>/og.png`, the app's own art on the
-  brand ground, so it needs no tile; the extension's is
-  `/og/icons/data-tracker.png`) and a placeholder in
-  the app's voice — slightly silly on purpose, because the page is asking a
-  person to describe a broken thing. It is **not** the hub's list of record;
-  that one is in `BarbuzFace.svelte`. A slug missing here is not an error: the
-  page falls back to the boxed slug and a plain placeholder, so the two lists
-  can drift without breaking.
+- **Switching the app moves the log with it, and only with it.** A log belongs
+  to the slug that wrote it: it is held with that slug, shown only while that
+  app is the one being reported on, and taken out of `localStorage` as soon as
+  the reader switches away, though kept in memory so switching back finds it.
+  One app's log cannot ride on another's bug, and a reload cannot resurrect it.
+- **`src/lib/apps.ts` is what makes the chip possible.** It holds, per slug,
+  the display name, the icon (`/<slug>/og.png`, the app's own art on the brand
+  ground, so it needs no tile; the extension's is `/og/icons/data-tracker.png`)
+  and a placeholder in the app's voice — slightly silly on purpose, because the
+  page is asking a person to describe a broken thing. It is **not** the hub's
+  list of record; that one is in `BarbuzFace.svelte`. A slug missing here is not
+  an error: the page names it as the slug itself, lists it first in the menu, and
+  uses a plain placeholder, so the two lists can drift without breaking.
 - **Delivery is Web3Forms.** A `POST` of JSON to `api.web3forms.com/submit`
   with the site's `ACCESS_KEY` at the top of the component, which turns the
   submission into mail. The key is public by design and belongs to one
-  destination address, so it is not kekomago's. A rejected or unreachable POST
-  falls back to "copy the report", which is the only path that needs no third
-  party. No analytics, no cookies, no required email — that is the point of the
-  page, not an oversight.
+  destination address, so it is not kekomago's. **The whole report travels in
+  one `message` field** — what the reader wrote, a rule, then the attached
+  detail — because split across fields the service prints them in its own
+  order, which puts the log above the sentence that explains it. The `subject`
+  names the app. A rejected or unreachable POST falls back to "copy the
+  report", which is the only path that needs no third party. No analytics, no
+  cookies, no required email — that is the point of the page, not an oversight.
 - **Pictures go by mail.** A `mailto:` link under the field composes the report
   for the reader's client, which is the only attachment UI the page has: a form
   POST cannot carry a file, and Web3Forms' uploads are a paid feature. It
@@ -149,9 +157,11 @@ that are easy to break live here:
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
   links to `/feedback/?app=<slug>`; the page reads it, frames it, and lets the
-  reader read or drop it. **`?app=` is required** — the page reads the key only
-  when an app is named, and clears it once the report is sent. Contract and the
-  the-stylus example: `docs/NEW-APP.md` → "Handing over a log".
+  reader read or drop it. A log that names its app is read whatever the URL
+  says; one that does not is trusted only when `?app=` named an app, so it
+  cannot follow a reader to a report about something else. The key is cleared
+  once the report is sent. Contract and the-stylus example: `docs/NEW-APP.md` →
+  "Handing over a log".
 
 ## The mark
 

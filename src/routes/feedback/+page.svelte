@@ -26,8 +26,7 @@
   // it is another session's log, which would be a lie in the inbox.
   const LOG_TTL = 2 * 60 * 60 * 1000;
 
-  // Two modes, and only one of them is a bug report. With no app there is no
-  // bug to report, so the page is the note: no kind choice, no attachments.
+  // Two modes, and only one of them is a bug report.
   const KINDS = [
     { value: 'bug', label: 'report a bug' },
     { value: 'note', label: 'tell me something' }
@@ -39,34 +38,68 @@
   /** What an app leaves behind for the form: the log it already builds. */
   type Attachment = { app: string; at: number; version: string; label: string; text: string };
 
+  /** Anything a report can be about. The hub is one of them, and the default. */
+  type Target = { slug: string; name: string; icon: string; placeholder: string };
+
+  const HUB: Target = {
+    slug: 'barbuz',
+    name: 'barbuz',
+    icon: '/icon-192.png',
+    placeholder: 'the map kept moving while I was reading the last stop'
+  };
+
+  const TARGETS: Target[] = [
+    HUB,
+    ...Object.entries(APPS).map(([slug, app]) => ({ slug, ...app }))
+  ];
+
   let stage = $state<Stage>('form');
   let kind = $state<Kind>('bug');
   let message = $state('');
   let email = $state('');
   let includeContext = $state(true);
-  let log = $state<Attachment | null>(null);
+  // The handoff an app left behind, and the slug it belongs to. It travels with
+  // that app only: switching the report to another app drops it rather than
+  // sending one app's log under another's bug.
+  let held = $state<{ for: string; data: Attachment } | null>(null);
   let includeLog = $state(true);
   let trap = $state('');
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
   let copyKey = $state('Ctrl+C');
   let sending = $state(false);
-  let app = $state('');
+  let app = $state(HUB.slug);
+  let menuOpen = $state(false);
+  let menu = $state<HTMLElement>();
+  let trigger = $state<HTMLButtonElement>();
   // The lines that travel with a bug report. Placeholders rather than an empty
   // block: the page is prerendered, and filling three lines after hydration
   // would move the submit button under the reader's finger.
   let context = $state<string[]>(['browser: —', 'screen: —']);
   let panel: HTMLElement | undefined = $state();
 
-  const meta = $derived(app ? (APPS[app] ?? null) : null);
-  // The icon of a hosted app is served by that app, so it is absent in a local
-  // build. Remember which slug failed rather than a boolean: changing the app
-  // tries its icon again, with no reset to remember.
-  let iconBroken = $state('');
-  const isBug = $derived(!!app && kind === 'bug');
+  const info = $derived<Target | null>(
+    app === HUB.slug ? HUB : (APPS[app] ? { slug: app, ...APPS[app] } : null)
+  );
+  // An app the page cannot name still names itself: the URL is the truth, and a
+  // slug missing from `apps.ts` must not become a report about the hub.
+  const name = $derived(info?.name ?? app);
+  const icon = $derived(info?.icon ?? '');
+  // A hosted app serves its own icon, so it is missing in a local build. A list
+  // of slugs rather than flags: the menu shows every app, and the chip shows one.
+  let iconBroken = $state<string[]>([]);
+  const iconFailed = (slug: string) => iconBroken.includes(slug);
+  const failIcon = (slug: string) => (iconBroken = [...iconBroken, slug]);
+  const targets = $derived(
+    TARGETS.some((t) => t.slug === app)
+      ? TARGETS
+      : [{ slug: app, name: app, icon: '', placeholder: '' }, ...TARGETS]
+  );
+  const log = $derived(held && held.for === app ? held.data : null);
+  const isBug = $derived(kind === 'bug');
   const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
   const placeholder = $derived(
     isBug
-      ? (meta?.placeholder ?? 'the map went blank after I added a third point')
+      ? (info?.placeholder ?? 'the map went blank after I added a third point')
       : 'this morning I saw a cloud that looked like a fox'
   );
   const lede = $derived(
@@ -74,15 +107,19 @@
       ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
       : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how your day has been so far."
   );
-  const subject = $derived(app ? `feedback: ${app} (${isBug ? 'bug' : 'note'})` : 'feedback');
+  const subject = $derived(`feedback: ${name} (${isBug ? 'bug' : 'note'})`);
   const remaining = $derived(MAX - message.length);
 
+  /**
+   * The report as it arrives in the inbox: what the reader wrote first, then a
+   * rule, then what came with it. The same text feeds the POST, the copy button
+   * and the mailto, so the three cannot drift.
+   */
   function report(withLog = true): string {
-    const head = [`kind: ${isBug ? 'bug' : 'note'}`];
-    if (app) head.unshift(`app: ${app}`);
-    if (isBug && includeContext) head.push(...context);
-    if (email.trim()) head.push(`reply to: ${email.trim()}`);
-    let text = `${head.join('\n')}\n\n${message.trim()}`;
+    const attached = [`app: ${name}`, `kind: ${isBug ? 'bug' : 'note'}`];
+    if (isBug && includeContext) attached.push(...context);
+
+    let text = `${message.trim()}\n\n-----\n\n${attached.join('\n')}`;
     if (withLog && isBug && includeLog && log) {
       const who = [log.app, log.version].filter(Boolean).join(' ');
       text += `\n\n--- ${log.label}${who ? ` (${who})` : ''} ---\n${log.text.trim()}\n--- end ---`;
@@ -165,8 +202,72 @@
     } catch {
       /* nothing to clear when storage is unavailable */
     }
-    log = null;
+    held = null;
   }
+
+  /**
+   * Point the page at another target. The log is the part that needs care: it
+   * was written about one app, so it stays with that app. It is kept in memory
+   * (switching back finds it again) but taken out of storage, so a reload cannot
+   * hand one app's log to another's report.
+   */
+  function choose(slug: string) {
+    menuOpen = false;
+    // The chosen item is about to leave the DOM, so focus would fall to the
+    // body. The chip is where the reader came from and where the result shows.
+    trigger?.focus();
+    if (slug === app) return;
+    app = slug;
+    history.replaceState(null, '', `?app=${slug}`);
+    if (held && held.for !== slug) {
+      try {
+        localStorage.removeItem(LOG_KEY);
+      } catch {
+        /* storage blocked: nothing to clear */
+      }
+    }
+  }
+
+  async function toggleMenu() {
+    menuOpen = !menuOpen;
+    if (!menuOpen) return;
+    await tick();
+    const current = menu?.querySelector<HTMLElement>('[aria-current="true"]');
+    (current ?? menu?.querySelector<HTMLElement>('button'))?.focus();
+  }
+
+  function closeMenu() {
+    if (!menuOpen) return;
+    menuOpen = false;
+    trigger?.focus();
+  }
+
+  function menuKeys(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const items = [...(menu?.querySelectorAll<HTMLElement>('button') ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    items[(at + step + items.length) % items.length]?.focus();
+  }
+
+  // A menu that stays open while the reader taps elsewhere is a menu in the way.
+  // Capture phase, because the click that opened it has already been dispatched
+  // by the time this listener exists.
+  $effect(() => {
+    if (!menuOpen) return;
+    const away = (event: MouseEvent) => {
+      const node = event.target as Node;
+      if (!menu?.contains(node) && !trigger?.contains(node)) menuOpen = false;
+    };
+    document.addEventListener('click', away, true);
+    return () => document.removeEventListener('click', away, true);
+  });
 
   onMount(() => {
     const params = new URLSearchParams(location.search);
@@ -184,22 +285,24 @@
         if (url.origin === location.origin) {
           from = url.pathname + url.search;
           const first = url.pathname.split('/').filter(Boolean)[0] ?? '';
-          if (!app && first && first !== 'feedback' && first !== 'thanks') app = first;
+          if (!slug && first && first !== 'feedback' && first !== 'thanks') app = first;
         }
       } catch {
         /* a malformed referrer is not worth a report of its own */
       }
     }
 
-    // Only a named app has a log to hand over: the contract says the app passes
-    // `?app=`, so a log with no app on the page belongs to another session.
-    if (app) {
-      const attached = readLog();
-      if (attached && (!attached.app || attached.app === app)) log = attached;
+    // A log belongs to the app that wrote it. One that does not name its app is
+    // only trusted when the URL named one, so it cannot follow a reader to a
+    // report about something else.
+    const attached = readLog();
+    if (attached) {
+      const owner = attached.app || (params.has('app') ? app : '');
+      if (owner) held = { for: owner, data: attached };
     }
 
     context = [
-      ...(from ? [`from: ${from}`] : []),
+      ...(from ? [`opened from: ${from}`] : []),
       `browser: ${navigator.userAgent}`,
       `screen: ${innerWidth}×${innerHeight}`
     ];
@@ -229,18 +332,18 @@
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 15000);
     try {
+      // One field carries the whole report, in the order it should be read: the
+      // message, then the attached detail. Split across fields the service would
+      // print them in its own order, which puts the log above the sentence that
+      // explains it. `subject` and `email` are the service's own fields.
       const payload: Record<string, unknown> = {
         access_key: ACCESS_KEY,
         subject,
         from_name: 'barbuz feedback',
         botcheck: false,
-        kind: isBug ? 'bug' : 'note'
+        message: report()
       };
-      if (app) payload.app = app;
-      if (isBug && includeContext) payload.context = context.join('\n');
       if (email.trim()) payload.email = email.trim();
-      payload.message = message.trim();
-      if (isBug && includeLog && log) payload.log = log.text;
 
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -295,6 +398,20 @@
   }
 </script>
 
+{#snippet chip()}
+  {#if icon && !iconFailed(app)}
+    <img
+      class="pick__icon"
+      src={icon}
+      alt=""
+      width="48"
+      height="48"
+      onerror={() => failIcon(app)}
+    />
+  {/if}
+  <span class="pick__name">{name}</span>
+{/snippet}
+
 <svelte:head>
   <title>feedback — barbuz</title>
   <meta name="robots" content="noindex" />
@@ -309,43 +426,83 @@
 
   <main class="fb__main">
     <span class="eyebrow">// no account, no tracking</span>
-    <h1>feedback</h1>
+    <h1 class="fb__title">
+      feedback for
+      <span class="pick">
+        {#if stage === 'form'}
+          <button
+            class="pick__btn"
+            type="button"
+            bind:this={trigger}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onclick={toggleMenu}
+          >
+            {@render chip()}
+            <span class="sr-only">— change app</span>
+            <svg class="pick__caret" viewBox="0 0 10 6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" />
+            </svg>
+          </button>
+        {:else}
+          <!-- Nothing left to change once it is sent: the chip is the record of
+               what the report was about, so it loses the outline and the menu. -->
+          <span class="pick__flat">{@render chip()}</span>
+        {/if}
+
+        {#if menuOpen}
+          <div
+            class="pick__menu"
+            role="menu"
+            aria-label="which app"
+            tabindex="-1"
+            bind:this={menu}
+            onkeydown={menuKeys}
+          >
+            {#each targets as target (target.slug)}
+              <button
+                class="pick__item"
+                class:pick__item--on={target.slug === app}
+                type="button"
+                role="menuitem"
+                aria-current={target.slug === app ? 'true' : undefined}
+                onclick={() => choose(target.slug)}
+              >
+                {#if target.icon && !iconFailed(target.slug)}
+                  <img
+                    src={target.icon}
+                    alt=""
+                    width="24"
+                    height="24"
+                    onerror={() => failIcon(target.slug)}
+                  />
+                {:else}
+                  <span class="pick__blank" aria-hidden="true"></span>
+                {/if}
+                <span class="pick__label">{target.name}</span>
+                {#if target.slug === HUB.slug}
+                  <span class="pick__sub">the hub, or anything else</span>
+                {/if}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </span>
+    </h1>
 
     {#if stage === 'form'}
       <p class="fb__lede">{lede}</p>
 
       <form class="fb__form" onsubmit={submit}>
-        {#if app}
-          <fieldset class="kinds">
-            <legend class="sr-only">what kind</legend>
-            {#each KINDS as k}
-              <label class="chip" class:chip--on={kind === k.value}>
-                <input type="radio" name="kind" value={k.value} bind:group={kind} />
-                <span>{k.label}</span>
-              </label>
-            {/each}
-          </fieldset>
-
-          {#if meta}
-            <p class="appline">
-              {#if iconBroken !== app}
-                <img
-                  src={meta.icon}
-                  alt=""
-                  width="24"
-                  height="24"
-                  onerror={() => (iconBroken = app)}
-                />
-              {/if}
-              <span>{meta.name}</span>
-            </p>
-          {:else}
-            <div class="field">
-              <span class="field__label">app</span>
-              <p class="app">{app}</p>
-            </div>
-          {/if}
-        {/if}
+        <fieldset class="kinds">
+          <legend class="sr-only">what kind</legend>
+          {#each KINDS as k}
+            <label class="chip" class:chip--on={kind === k.value}>
+              <input type="radio" name="kind" value={k.value} bind:group={kind} />
+              <span>{k.label}</span>
+            </label>
+          {/each}
+        </fieldset>
 
         <div class="field">
           <label for="what">{prompt}</label>
@@ -528,13 +685,152 @@
     padding: 3rem 0 2rem;
   }
 
+  /* The title is a sentence with a control in it: "feedback for" and then the
+     app, which is the one thing on this page the reader can change. It wraps as
+     a sentence, not as two blocks, so a long app name moves the chip down a line
+     instead of squeezing it. */
   .fb__main h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.3em;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: clamp(3rem, 10vw, 6rem);
-    line-height: 0.94;
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    line-height: 1;
     letter-spacing: -0.04em;
     margin: 0.5rem 0 0;
+  }
+
+  .pick {
+    position: relative;
+    display: inline-flex;
+    /* The menu is positioned against this box, so it must not be clipped by the
+       title's line box. */
+    max-width: 100%;
+  }
+
+  /* Outlined in the accent, not the hairline: a border that says "this is a
+     control" has to carry meaning, and the hairline is deliberately below 3:1. */
+  .pick__btn,
+  .pick__flat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.1em 0.45em 0.1em 0.22em;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 0.24em;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.52em;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .pick__btn {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  /* The same box once there is nothing to choose: the border goes, the padding
+     stays, so the title does not move between the form and the confirmation. */
+  .pick__flat {
+    border-color: transparent;
+  }
+
+  .pick__btn:hover,
+  .pick__btn[aria-expanded='true'] {
+    background: var(--accent-soft);
+  }
+
+  .pick__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .pick__icon {
+    display: block;
+    width: 0.86em;
+    height: 0.86em;
+    border-radius: 0.14em;
+  }
+
+  .pick__caret {
+    width: 0.3em;
+    height: 0.18em;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pick__menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 20;
+    min-width: 15rem;
+    padding: 0.35rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.5);
+    /* Reset what the title imposes: the menu is body text, not display type. */
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.3;
+  }
+
+  .pick__item {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    align-items: center;
+    gap: 0.1rem 0.65rem;
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    background: none;
+    border: 0;
+    border-radius: 0.4rem;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pick__item img {
+    grid-row: span 2;
+    display: block;
+    border-radius: 0.3rem;
+  }
+
+  .pick__blank {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pick__item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .pick__item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .pick__item--on {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .pick__sub {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.72rem;
   }
 
   .fb__lede {
@@ -636,36 +932,6 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
-  }
-
-  /* The app the report is about. A value, not a control: the app names itself
-     in the URL and the reader cannot drop it, so it reads as a fact. */
-  .app {
-    margin: 0;
-    padding: 0.55rem 0.9rem;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  /* The app's face, once the page knows which app it is: icon and name, no
-     label and no box. The boxed slug is only for a slug this page cannot name. */
-  .appline {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  .appline img {
-    display: block;
-    border-radius: 0.35rem;
   }
 
   /* The one route that takes a picture. Sits just above the buttons, and

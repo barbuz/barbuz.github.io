@@ -295,8 +295,10 @@ display name, the icon (`/<slug>/og.png`, the square the app serves; the
 extension uses `/og/icons/data-tracker.png`, the one the hub renders) and a
 placeholder in the app's voice. Write the placeholder as the
 first line of a real report and let it be slightly silly — it is the only
-example the reader gets, and a dry one gets a dry report. A slug that is
-missing there is not fatal: the page falls back to the boxed slug.
+example the reader gets, and a dry one gets a dry report. That entry is also
+what the page's title shows: the heading is **feedback for** and then the app's
+icon and name, so a missing slug reads as the slug itself, with a plain
+placeholder, and the reader can still pick the app from the menu.
 
 ## 7. Handing over a log
 
@@ -321,8 +323,10 @@ location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
 
 The page reads it once on mount, shows the label, size and age, offers a
 preview, and lets the reader untick or remove it before sending. It sends the
-text as one field of the report and clears the key on success, so the next
-report does not carry a stale log.
+text as part of the report and clears the key on success, so the next report
+does not carry a stale log. The reader can switch the report to another app
+from the title, and the log goes with the app that wrote it: the page drops it
+from storage the moment it is no longer that app's report.
 
 The log only appears in a **bug report**. The page asks which kind first
 (*report a bug* / *tell me something*), and only a bug carries the browser
