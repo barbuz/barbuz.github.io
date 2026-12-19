@@ -232,7 +232,7 @@
     menuOpen = !menuOpen;
     if (!menuOpen) return;
     await tick();
-    const current = menu?.querySelector<HTMLElement>('[aria-current="true"]');
+    const current = menu?.querySelector<HTMLElement>('[aria-checked="true"]');
     (current ?? menu?.querySelector<HTMLElement>('button'))?.focus();
   }
 
@@ -464,8 +464,8 @@
                 class="pick__item"
                 class:pick__item--on={target.slug === app}
                 type="button"
-                role="menuitem"
-                aria-current={target.slug === app ? 'true' : undefined}
+                role="menuitemradio"
+                aria-checked={target.slug === app}
                 onclick={() => choose(target.slug)}
               >
                 {#if target.icon && !iconFailed(target.slug)}
