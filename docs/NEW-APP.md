@@ -263,8 +263,9 @@ The source link and the tip link usually sit beside it, separated by `·`:
 
 The image lives in the app's repo, because the icon is its only input and it
 changes there; the frame is the hub's. `/feedback/` draws the app's
-`/<slug>/og.png` beside its name, and the app is deployed whenever that page can
-be reached, since the link into it lives in the app. Discord's default layout is
+`/<slug>/og.png` beside its name — by absolute URL, so a local hub build shows
+it too — and the app is deployed whenever that page can be reached, since the
+link into it lives in the app. Discord's default layout is
 the small thumbnail, and a square keeps it a clean icon. `twitter:card` set to
 `summary` is not one of Discord's layout values, so it leaves that default
 alone; it is there for X, which uses it to choose its own small card.
@@ -291,12 +292,15 @@ Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 lowercase label naming what the app is, not its technology.
 
 Then teach `/feedback/` its face: add an entry to `src/lib/apps.ts` with the
-display name, the icon (`/<slug>/og.png`, the square the app serves; the
-extension uses `/og/icons/data-tracker.png`, the one the hub renders) and a
+display name, the icon (absolute `https://barbuz.github.io/<slug>/og.png`, the
+square the app serves; the extension uses `/og/icons/data-tracker.png`, the one
+the hub renders) and a
 placeholder in the app's voice. Write the placeholder as the
 first line of a real report and let it be slightly silly — it is the only
-example the reader gets, and a dry one gets a dry report. A slug that is
-missing there is not fatal: the page falls back to the boxed slug.
+example the reader gets, and a dry one gets a dry report. That entry is also
+what the page's title shows: the heading is **feedback for** and then the app's
+icon and name, so a missing slug reads as the slug itself, with a plain
+placeholder, and the reader can still pick the app from the menu.
 
 ## 7. Handing over a log
 
@@ -319,10 +323,17 @@ localStorage.setItem('barbuz_feedback_attachment', JSON.stringify(attachment));
 location.href = 'https://barbuz.github.io/feedback/?app=the-stylus';
 ```
 
+`&kind=note` opens the page asking for something rather than reporting a bug, so
+an app that offers "say hello" can link there instead of to its bug link.
+
 The page reads it once on mount, shows the label, size and age, offers a
-preview, and lets the reader untick or remove it before sending. It sends the
-text as one field of the report and clears the key on success, so the next
-report does not carry a stale log.
+preview, and lets the reader untick it before sending. The label is also a
+download: clicking it saves the log as `<app>-<label>-<date>.txt`, so a report
+can carry the file instead of the text. It sends the
+text as part of the report and clears the key on success, so the next report
+does not carry a stale log. The reader can switch the report to another app
+from the title, and the log goes with the app that wrote it: the page drops it
+from storage the moment it is no longer that app's report.
 
 The log only appears in a **bug report**. The page asks which kind first
 (*report a bug* / *tell me something*), and only a bug carries the browser
@@ -335,14 +346,32 @@ Rules for the app side:
   the log is a token in the inbox.
 - **Only write the key on an explicit click.** Writing it on every page load
   turns the feedback page into a silent log collector.
-- **Cap it.** The page truncates at 64 KB; sending far more than that is a
-  sign the log needs filtering upstream.
+- **Cap it, in characters.** A line count is not a bound: the-stylus measured 42 KB
+  for a quiet session of 500 entries, 139 KB with an error every eighth line, and
+  636 KB when an error loop filled the buffer with stacks. So it bounds its buffer
+  at 500 entries **and** 128 KiB of text, dropping the oldest, and the formatted
+  log lands under about 140 KB. The page carries 256 KB and cuts anything longer,
+  keeping the head and the newest entries.
 - **`app` must match the `?app=` slug**, otherwise the page assumes it belongs
   to a different report and ignores it.
 
-the-stylus is the reference: `js/domain/diagnosticLog.js` formats and redacts,
-`js/utils/log.js` keeps the ring buffer, and the handoff is the three lines
-above next to its existing `downloadDiagnosticLog()`.
+the-stylus is the reference for a log: `js/domain/diagnosticLog.js` formats and
+redacts, `js/utils/log.js` keeps the ring buffer, and `js/domain/feedback.js`
+writes the handoff on the click that replaced its Log download.
+
+**An app that keeps no log still has something to say.** The attachment is a
+snapshot of whatever the page cannot see, labelled in the app's own words:
+`digitofono` sends its settings and build stamp (`src/lib/feedback.ts`),
+`match the gatherer` its day, guesses and phase (`src/lib/feedback.js`), and
+neither invents a ring buffer to fill the field. Two rules come with that:
+
+- **Do not send what the app promised not to.** `data tracker` has a detailed
+  log, and it is the user's browsing history, so its dashboard links to the form
+  and hands over nothing. Its page also cannot reach the key: an extension runs
+  on `moz-extension://`, not on `barbuz.github.io`.
+- **Leave the answer out while it is still the answer.** `match the gatherer`
+  names the target only once the game has ended; the page shows the text before
+  it is sent, so a mid-game report would otherwise be a peek.
 
 ## Do not
 

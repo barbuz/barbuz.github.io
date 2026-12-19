@@ -14,15 +14,19 @@
   // The handoff an app uses to attach its log. The apps and this page share
   // barbuz.github.io, so localStorage crosses between them; see docs/NEW-APP.md.
   const LOG_KEY = 'barbuz_feedback_attachment';
-  // The-stylus buffers 500 entries, so a real log runs to tens of KB. This cap
-  // keeps a submission inside what the service and the clipboard accept.
-  const LOG_MAX = 64 * 1024;
+  // The-stylus buffers 500 entries; a full one measures about 75 000 characters,
+  // so this cap carries a complete log whole. It is not a limit of the service —
+  // a text field of a few hundred KB is nothing to it — but a bound on what a
+  // broken or hostile page could ask this one to POST.
+  const LOG_MAX = 256 * 1024;
+  // The head is the environment (version, URL, user agent); the tail is the
+  // newest entries, which is where a crash sits.
+  const LOG_HEAD = 4 * 1024;
   // An attachment belongs to the report being written now. Older than this and
   // it is another session's log, which would be a lie in the inbox.
   const LOG_TTL = 2 * 60 * 60 * 1000;
 
-  // Two modes, and only one of them is a bug report. With no app there is no
-  // bug to report, so the page is the note: no kind choice, no attachments.
+  // Two modes, and only one of them is a bug report.
   const KINDS = [
     { value: 'bug', label: 'report a bug' },
     { value: 'note', label: 'tell me something' }
@@ -34,50 +38,97 @@
   /** What an app leaves behind for the form: the log it already builds. */
   type Attachment = { app: string; at: number; version: string; label: string; text: string };
 
+  /** Anything a report can be about. The hub is one of them, and the default. */
+  type Target = { slug: string; name: string; icon: string; placeholder: string };
+
+  const HUB: Target = {
+    slug: 'barbuz',
+    name: 'barbuz',
+    icon: '/icon-192.png',
+    placeholder: 'I tried to report a bug but the bug reporter bugged the report'
+  };
+
+  const TARGETS: Target[] = [
+    HUB,
+    ...Object.entries(APPS).map(([slug, app]) => ({ slug, ...app }))
+  ];
+
   let stage = $state<Stage>('form');
   let kind = $state<Kind>('bug');
   let message = $state('');
   let email = $state('');
   let includeContext = $state(true);
-  let log = $state<Attachment | null>(null);
+  // The handoff an app left behind, and the slug it belongs to. It travels with
+  // that app only: switching the report to another app drops it rather than
+  // sending one app's log under another's bug.
+  let held = $state<{ for: string; data: Attachment } | null>(null);
   let includeLog = $state(true);
   let trap = $state('');
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
   let copyKey = $state('Ctrl+C');
   let sending = $state(false);
-  let app = $state('');
+  let app = $state(HUB.slug);
+  let menuOpen = $state(false);
+  let menu = $state<HTMLElement>();
+  let trigger = $state<HTMLButtonElement>();
   // The lines that travel with a bug report. Placeholders rather than an empty
   // block: the page is prerendered, and filling three lines after hydration
   // would move the submit button under the reader's finger.
   let context = $state<string[]>(['browser: —', 'screen: —']);
   let panel: HTMLElement | undefined = $state();
 
-  const meta = $derived(app ? (APPS[app] ?? null) : null);
-  // The icon of a hosted app is served by that app, so it is absent in a local
-  // build. Remember which slug failed rather than a boolean: changing the app
-  // tries its icon again, with no reset to remember.
-  let iconBroken = $state('');
-  const isBug = $derived(!!app && kind === 'bug');
+  const info = $derived<Target | null>(
+    app === HUB.slug ? HUB : (APPS[app] ? { slug: app, ...APPS[app] } : null)
+  );
+  // An app the page cannot name still names itself: the URL is the truth, and a
+  // slug missing from `apps.ts` must not become a report about the hub.
+  const name = $derived(info?.name ?? app);
+  const icon = $derived(info?.icon ?? '');
+  // A hosted app serves its own icon, so it is missing in a local build. A list
+  // of slugs rather than flags: the menu shows every app, and the chip shows one.
+  let iconBroken = $state<string[]>([]);
+  const iconFailed = (slug: string) => iconBroken.includes(slug);
+  const failIcon = (slug: string) => (iconBroken = [...iconBroken, slug]);
+  const targets = $derived(
+    TARGETS.some((t) => t.slug === app)
+      ? TARGETS
+      : [{ slug: app, name: app, icon: '', placeholder: '' }, ...TARGETS]
+  );
+  const log = $derived(held && held.for === app ? held.data : null);
+  // The log as a file, so the name is a real download and not a script that
+  // assembles one on click. One URL per attachment, revoked with it.
+  let logFile = $state('');
+  $effect(() => {
+    if (!log) return;
+    const url = URL.createObjectURL(new Blob([log.text], { type: 'text/plain;charset=utf-8' }));
+    logFile = url;
+    return () => URL.revokeObjectURL(url);
+  });
+  const isBug = $derived(kind === 'bug');
   const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
   const placeholder = $derived(
     isBug
-      ? (meta?.placeholder ?? 'the map went blank after I added a third point')
+      ? (info?.placeholder ?? 'the map went blank after I added a third point')
       : 'this morning I saw a cloud that looked like a fox'
   );
   const lede = $derived(
     isBug
       ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
-      : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how your day has been so far."
+      : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how has your day been so far."
   );
-  const subject = $derived(app ? `feedback: ${app} (${isBug ? 'bug' : 'note'})` : 'feedback');
+  const subject = $derived(`feedback: ${name} (${isBug ? 'bug' : 'note'})`);
   const remaining = $derived(MAX - message.length);
 
+  /**
+   * The report as it arrives in the inbox: what the reader wrote first, then a
+   * rule, then what came with it. The same text feeds the POST, the copy button
+   * and the mailto, so the three cannot drift.
+   */
   function report(withLog = true): string {
-    const head = [`kind: ${isBug ? 'bug' : 'note'}`];
-    if (app) head.unshift(`app: ${app}`);
-    if (isBug && includeContext) head.push(...context);
-    if (email.trim()) head.push(`reply to: ${email.trim()}`);
-    let text = `${head.join('\n')}\n\n${message.trim()}`;
+    const attached = [`app: ${name}`, `kind: ${isBug ? 'bug' : 'note'}`];
+    if (isBug && includeContext) attached.push(...context);
+
+    let text = `${message.trim()}\n\n-----\n\n${attached.join('\n')}`;
     if (withLog && isBug && includeLog && log) {
       const who = [log.app, log.version].filter(Boolean).join(' ');
       text += `\n\n--- ${log.label}${who ? ` (${who})` : ''} ---\n${log.text.trim()}\n--- end ---`;
@@ -98,12 +149,39 @@
     return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
   }
 
+  /** `the-stylus-diagnostic-log-2026-12-18.txt`: the app, what it is, when. */
+  function fileName(attachment: Attachment, fallback: string): string {
+    const slug = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    const when = new Date(attachment.at).toISOString().slice(0, 10);
+    return [slug(attachment.app || fallback) || 'log', slug(attachment.label) || 'log', when].join(
+      '-'
+    ) + '.txt';
+  }
+
   function age(at: number): string {
     const minutes = Math.round((Date.now() - at) / 60000);
     if (minutes < 1) return 'just now';
     if (minutes < 60) return `${minutes} min ago`;
     const hours = Math.round(minutes / 60);
     return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+  }
+
+  /**
+   * Keep a log that is over the cap readable rather than silently cut: its head
+   * and its tail, with the size of the hole named in the middle, so the email
+   * never looks complete when it is not.
+   */
+  function clip(text: string): string {
+    if (text.length <= LOG_MAX) return text;
+    // The tail keeps the budget the marker line does not spend, so the result
+    // stays inside the cap.
+    const tail = text.slice(text.length - (LOG_MAX - LOG_HEAD - 64));
+    const cut = text.length - LOG_HEAD - tail.length;
+    return `${text.slice(0, LOG_HEAD)}\n[... ${cut} characters clipped ...]\n${tail}`;
   }
 
   /** Read what an app left behind, or null if there is nothing usable. */
@@ -136,7 +214,7 @@
       at: value.at as number,
       version: typeof value.version === 'string' ? value.version.slice(0, 40) : '',
       label: typeof value.label === 'string' ? value.label.slice(0, 40) : 'log',
-      text: value.text.slice(0, LOG_MAX)
+      text: clip(value.text)
     };
   }
 
@@ -146,14 +224,100 @@
     } catch {
       /* nothing to clear when storage is unavailable */
     }
-    log = null;
+    held = null;
   }
+
+  /**
+   * Point the page at another target. The log is the part that needs care: it
+   * was written about one app, so it stays with that app. It is kept in memory
+   * (switching back finds it again) but taken out of storage, so a reload cannot
+   * hand one app's log to another's report.
+   */
+  /**
+   * Write the shareable state back to the URL: which app, and which mode. The
+   * default mode is left out, so a bare `?app=<slug>` still means a bug report.
+   */
+  function syncUrl() {
+    const params = new URLSearchParams();
+    if (app) params.set('app', app);
+    if (kind !== 'bug') params.set('kind', kind);
+    const query = params.toString();
+    history.replaceState(null, '', query ? `?${query}` : location.pathname);
+  }
+
+  function setKind(value: Kind) {
+    kind = value;
+    syncUrl();
+  }
+
+  function choose(slug: string) {
+    menuOpen = false;
+    // The chosen item is about to leave the DOM, so focus would fall to the
+    // body. The chip is where the reader came from and where the result shows.
+    trigger?.focus();
+    if (slug === app) return;
+    app = slug;
+    syncUrl();
+    if (held && held.for !== slug) {
+      try {
+        localStorage.removeItem(LOG_KEY);
+      } catch {
+        /* storage blocked: nothing to clear */
+      }
+    }
+  }
+
+  async function toggleMenu() {
+    menuOpen = !menuOpen;
+    if (!menuOpen) return;
+    await tick();
+    const current = menu?.querySelector<HTMLElement>('[aria-checked="true"]');
+    (current ?? menu?.querySelector<HTMLElement>('button'))?.focus();
+  }
+
+  function closeMenu() {
+    if (!menuOpen) return;
+    menuOpen = false;
+    trigger?.focus();
+  }
+
+  function menuKeys(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const items = [...(menu?.querySelectorAll<HTMLElement>('button') ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    items[(at + step + items.length) % items.length]?.focus();
+  }
+
+  // A menu that stays open while the reader taps elsewhere is a menu in the way.
+  // Capture phase, because the click that opened it has already been dispatched
+  // by the time this listener exists.
+  $effect(() => {
+    if (!menuOpen) return;
+    const away = (event: MouseEvent) => {
+      const node = event.target as Node;
+      if (!menu?.contains(node) && !trigger?.contains(node)) menuOpen = false;
+    };
+    document.addEventListener('click', away, true);
+    return () => document.removeEventListener('click', away, true);
+  });
 
   onMount(() => {
     const params = new URLSearchParams(location.search);
 
     const slug = (params.get('app') ?? '').toLowerCase();
     if (/^[a-z0-9-]{1,40}$/.test(slug)) app = slug;
+
+    // `?kind=note` opens the page asking for something rather than reporting
+    // something, which is what a link from an app's "say hello" would want.
+    const asked = params.get('kind');
+    if (KINDS.some((k) => k.value === asked)) kind = asked as Kind;
 
     // The apps are same-origin, so a click from one sends its full URL. That is
     // the useful half of "which page", and it names the app when `?app=` is
@@ -165,22 +329,24 @@
         if (url.origin === location.origin) {
           from = url.pathname + url.search;
           const first = url.pathname.split('/').filter(Boolean)[0] ?? '';
-          if (!app && first && first !== 'feedback' && first !== 'thanks') app = first;
+          if (!slug && first && first !== 'feedback' && first !== 'thanks') app = first;
         }
       } catch {
         /* a malformed referrer is not worth a report of its own */
       }
     }
 
-    // Only a named app has a log to hand over: the contract says the app passes
-    // `?app=`, so a log with no app on the page belongs to another session.
-    if (app) {
-      const attached = readLog();
-      if (attached && (!attached.app || attached.app === app)) log = attached;
+    // A log belongs to the app that wrote it. One that does not name its app is
+    // only trusted when the URL named one, so it cannot follow a reader to a
+    // report about something else.
+    const attached = readLog();
+    if (attached) {
+      const owner = attached.app || (params.has('app') ? app : '');
+      if (owner) held = { for: owner, data: attached };
     }
 
     context = [
-      ...(from ? [`from: ${from}`] : []),
+      ...(from ? [`opened from: ${from}`] : []),
       `browser: ${navigator.userAgent}`,
       `screen: ${innerWidth}×${innerHeight}`
     ];
@@ -210,18 +376,18 @@
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 15000);
     try {
+      // One field carries the whole report, in the order it should be read: the
+      // message, then the attached detail. Split across fields the service would
+      // print them in its own order, which puts the log above the sentence that
+      // explains it. `subject` and `email` are the service's own fields.
       const payload: Record<string, unknown> = {
         access_key: ACCESS_KEY,
         subject,
         from_name: 'barbuz feedback',
         botcheck: false,
-        kind: isBug ? 'bug' : 'note'
+        message: report()
       };
-      if (app) payload.app = app;
-      if (isBug && includeContext) payload.context = context.join('\n');
       if (email.trim()) payload.email = email.trim();
-      payload.message = message.trim();
-      if (isBug && includeLog && log) payload.log = log.text;
 
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -276,6 +442,20 @@
   }
 </script>
 
+{#snippet chip()}
+  {#if icon && !iconFailed(app)}
+    <img
+      class="pick__icon"
+      src={icon}
+      alt=""
+      width="48"
+      height="48"
+      onerror={() => failIcon(app)}
+    />
+  {/if}
+  <span class="pick__name">{name}</span>
+{/snippet}
+
 <svelte:head>
   <title>feedback — barbuz</title>
   <meta name="robots" content="noindex" />
@@ -290,43 +470,94 @@
 
   <main class="fb__main">
     <span class="eyebrow">// no account, no tracking</span>
-    <h1>feedback</h1>
+    <h1 class="fb__title">
+      feedback for
+      <span class="pick">
+        {#if stage === 'form'}
+          <button
+            class="pick__btn"
+            type="button"
+            bind:this={trigger}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onclick={toggleMenu}
+          >
+            {@render chip()}
+            <span class="sr-only">— change app</span>
+            <svg class="pick__caret" viewBox="0 0 10 6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" />
+            </svg>
+          </button>
+        {:else}
+          <!-- Nothing left to change once it is sent: the chip is the record of
+               what the report was about, so it loses the outline and the menu. -->
+          <span class="pick__flat">{@render chip()}</span>
+        {/if}
+
+        {#if menuOpen}
+          <div
+            class="pick__menu"
+            role="menu"
+            aria-label="which app"
+            tabindex="-1"
+            bind:this={menu}
+            onkeydown={menuKeys}
+          >
+            {#each targets as target (target.slug)}
+              <button
+                class="pick__item"
+                class:pick__item--on={target.slug === app}
+                type="button"
+                role="menuitemradio"
+                aria-checked={target.slug === app}
+                onclick={() => choose(target.slug)}
+              >
+                {#if target.icon && !iconFailed(target.slug)}
+                  <img
+                    src={target.icon}
+                    alt=""
+                    width="24"
+                    height="24"
+                    onerror={() => failIcon(target.slug)}
+                  />
+                {:else}
+                  <span class="pick__blank" aria-hidden="true"></span>
+                {/if}
+                <span class="pick__label">{target.name}</span>
+                {#if target.slug === HUB.slug}
+                  <span class="pick__sub">the hub, or anything else</span>
+                {/if}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </span>
+    </h1>
 
     {#if stage === 'form'}
-      <p class="fb__lede">{lede}</p>
-
       <form class="fb__form" onsubmit={submit}>
-        {#if app}
+        <!-- The mode first, then the sentence it decides: the lede is the only
+             copy on the page that changes with the choice, so it cannot sit
+             above the control that changes it. -->
+        <div class="fb__intro">
           <fieldset class="kinds">
             <legend class="sr-only">what kind</legend>
             {#each KINDS as k}
               <label class="chip" class:chip--on={kind === k.value}>
-                <input type="radio" name="kind" value={k.value} bind:group={kind} />
+                <input
+                  type="radio"
+                  name="kind"
+                  value={k.value}
+                  checked={kind === k.value}
+                  onchange={() => setKind(k.value)}
+                />
                 <span>{k.label}</span>
               </label>
             {/each}
           </fieldset>
 
-          {#if meta}
-            <p class="appline">
-              {#if iconBroken !== app}
-                <img
-                  src={meta.icon}
-                  alt=""
-                  width="24"
-                  height="24"
-                  onerror={() => (iconBroken = app)}
-                />
-              {/if}
-              <span>{meta.name}</span>
-            </p>
-          {:else}
-            <div class="field">
-              <span class="field__label">app</span>
-              <p class="app">{app}</p>
-            </div>
-          {/if}
-        {/if}
+          <p class="fb__lede">{lede}</p>
+        </div>
 
         <div class="field">
           <label for="what">{prompt}</label>
@@ -373,13 +604,19 @@
             {#if log}
               <div class="log">
                 <div class="log__head">
-                  <span class="log__name" class:log__name--off={!includeLog}>
+                  <a
+                    class="log__name"
+                    class:log__name--off={!includeLog}
+                    href={logFile || undefined}
+                    download={fileName(log, app)}
+                    title="download the log as a text file"
+                  >
                     {log.label}{log.app ? ` · ${log.app}` : ''}{log.version
                       ? ` ${log.version}`
                       : ''}
-                  </span>
+                    <span class="sr-only">(download)</span>
+                  </a>
                   <span class="log__meta">{size(log.text)} · {age(log.at)}</span>
-                  <button class="log__drop" type="button" onclick={clearLog}>remove</button>
                 </div>
                 <details class="log__peek">
                   <summary>preview</summary>
@@ -509,13 +746,158 @@
     padding: 3rem 0 2rem;
   }
 
+  /* The title is a sentence with a control in it: "feedback for" and then the
+     app, which is the one thing on this page the reader can change. It wraps as
+     a sentence, not as two blocks, so a long app name moves the chip down a line
+     instead of squeezing it. */
   .fb__main h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.3em;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: clamp(3rem, 10vw, 6rem);
-    line-height: 0.94;
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    line-height: 1;
     letter-spacing: -0.04em;
     margin: 0.5rem 0 0;
+  }
+
+  .pick {
+    position: relative;
+    display: inline-flex;
+    /* The menu is positioned against this box, so it must not be clipped by the
+       title's line box. */
+    max-width: 100%;
+  }
+
+  /* Outlined in the accent, not the hairline: a border that says "this is a
+     control" has to carry meaning, and the hairline is deliberately below 3:1. */
+  .pick__btn,
+  .pick__flat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.1em 0.45em 0.1em 0.22em;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 0.24em;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.52em;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .pick__btn {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  /* The same box once there is nothing to choose: the border goes, the padding
+     stays, so the title does not move between the form and the confirmation. */
+  .pick__flat {
+    border-color: transparent;
+  }
+
+  .pick__btn:hover,
+  .pick__btn[aria-expanded='true'] {
+    background: var(--accent-soft);
+  }
+
+  .pick__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .pick__icon {
+    display: block;
+    width: 0.86em;
+    height: 0.86em;
+    border-radius: 0.14em;
+  }
+
+  .pick__caret {
+    width: 0.3em;
+    height: 0.18em;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pick__menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 20;
+    min-width: 15rem;
+    padding: 0.35rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.5);
+    /* Reset what the title imposes: the menu is body text, not display type. */
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.3;
+  }
+
+  .pick__item {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    align-items: center;
+    gap: 0.1rem 0.65rem;
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    background: none;
+    border: 0;
+    border-radius: 0.4rem;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pick__item img {
+    grid-row: span 2;
+    display: block;
+    border-radius: 0.3rem;
+  }
+
+  .pick__blank {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pick__item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .pick__item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .pick__item--on {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .pick__sub {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .fb__intro {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
   }
 
   .fb__lede {
@@ -523,7 +905,7 @@
     color: var(--muted);
     font-size: clamp(1rem, 1.5vw, 1.1rem);
     line-height: 1.6;
-    margin: 1.2rem 0 0;
+    margin: 0;
   }
 
   /* The form cannot submit without JS (it builds the report and the mailto),
@@ -536,7 +918,7 @@
   .fb__form {
     display: grid;
     gap: 1.7rem;
-    margin-top: 2.6rem;
+    margin-top: 1.2rem;
   }
 
   .kinds {
@@ -617,36 +999,6 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
-  }
-
-  /* The app the report is about. A value, not a control: the app names itself
-     in the URL and the reader cannot drop it, so it reads as a fact. */
-  .app {
-    margin: 0;
-    padding: 0.55rem 0.9rem;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  /* The app's face, once the page knows which app it is: icon and name, no
-     label and no box. The boxed slug is only for a slug this page cannot name. */
-  .appline {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  .appline img {
-    display: block;
-    border-radius: 0.35rem;
   }
 
   /* The one route that takes a picture. Sits just above the buttons, and
@@ -759,6 +1111,13 @@
     font-size: 0.72rem;
     letter-spacing: 0.06em;
     color: var(--text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .log__name:hover {
+    color: var(--accent);
   }
 
   .log__name--off {
@@ -771,25 +1130,6 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--muted);
-  }
-
-  .log__drop {
-    margin-left: auto;
-    padding: 0.1rem 0;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  .log__drop:hover {
-    color: var(--accent);
   }
 
   .log__peek {
