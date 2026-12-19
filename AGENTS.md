@@ -121,8 +121,10 @@ that are easy to break live here:
   **barbuz** — the hub itself, generic feedback, and the default when the URL
   names nothing — and choosing writes `?app=<slug>` back to the URL. Under it
   the reader chooses **report a bug** or **tell me something**; the prompt
-  follows the mode: *what happened*, or *what do you want to tell me*. **Only a
-  bug report carries attachments** — referrer, browser and viewport, each shown
+  follows the mode: *what happened*, or *what do you want to tell me*. **The
+  mode sits above the lede**, because the lede is the one piece of copy the mode
+  rewrites: a consequence cannot be printed above the control that changes it.
+  **Only a bug report carries attachments** — referrer, browser and viewport, each shown
   before sending and excludable, plus the app's log. It is a standalone page
   like `/thanks`: `noindex`, no flip shell.
 - **Switching the app moves the log with it, and only with it.** A log belongs

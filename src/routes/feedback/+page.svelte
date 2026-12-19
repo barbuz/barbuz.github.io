@@ -513,18 +513,23 @@
     </h1>
 
     {#if stage === 'form'}
-      <p class="fb__lede">{lede}</p>
-
       <form class="fb__form" onsubmit={submit}>
-        <fieldset class="kinds">
-          <legend class="sr-only">what kind</legend>
-          {#each KINDS as k}
-            <label class="chip" class:chip--on={kind === k.value}>
-              <input type="radio" name="kind" value={k.value} bind:group={kind} />
-              <span>{k.label}</span>
-            </label>
-          {/each}
-        </fieldset>
+        <!-- The mode first, then the sentence it decides: the lede is the only
+             copy on the page that changes with the choice, so it cannot sit
+             above the control that changes it. -->
+        <div class="fb__intro">
+          <fieldset class="kinds">
+            <legend class="sr-only">what kind</legend>
+            {#each KINDS as k}
+              <label class="chip" class:chip--on={kind === k.value}>
+                <input type="radio" name="kind" value={k.value} bind:group={kind} />
+                <span>{k.label}</span>
+              </label>
+            {/each}
+          </fieldset>
+
+          <p class="fb__lede">{lede}</p>
+        </div>
 
         <div class="field">
           <label for="what">{prompt}</label>
@@ -861,12 +866,18 @@
     font-size: 0.72rem;
   }
 
+  .fb__intro {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
   .fb__lede {
     max-width: 52ch;
     color: var(--muted);
     font-size: clamp(1rem, 1.5vw, 1.1rem);
     line-height: 1.6;
-    margin: 1.2rem 0 0;
+    margin: 0;
   }
 
   /* The form cannot submit without JS (it builds the report and the mailto),
@@ -879,7 +890,7 @@
   .fb__form {
     display: grid;
     gap: 1.7rem;
-    margin-top: 2.6rem;
+    margin-top: 1.2rem;
   }
 
   .kinds {
