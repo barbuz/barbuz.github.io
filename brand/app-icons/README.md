@@ -1,9 +1,11 @@
 # App icons
 
-These are **copies** of each app's own icon, not new artwork. `brand/generate-og.mjs`
-reads them to build `static/og/icons/<slug>.png`, which the app points its
-`og:image` at and `/feedback/` draws; the apps themselves still serve their own
-copies from their own repos.
+These are **copies** of each app's own icon, not new artwork. Each app renders
+its own `og.png` on the hub's frame (`brand/generate-og.mjs` is the reference),
+and the copies here are that frame's reference art and the pins a daily workflow
+compares with the app repos. `brand/generate-og.mjs` reads `data-tracker.png` to
+build `static/og/icons/data-tracker.png`, the one square the hub serves, because
+the extension has no site of its own.
 
 | File | Copied from |
 |---|---|
@@ -13,9 +15,10 @@ copies from their own repos.
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
 | `data-tracker.png` | `firefox-data-tracker/src/icons/icon-128.png` |
 
-If an app changes its icon, copy the new file here and run `npm run og`. A daily
-workflow compares these copies with the sources and opens an issue when one
-drifts; `bash brand/check-icon-drift.sh` runs the same comparison by hand.
+If an app changes its icon, copy the new file here, and the app re-renders its
+own `og.png`. A daily workflow compares these copies with the sources and opens
+an issue when one drifts; `bash brand/check-icon-drift.sh` runs the same
+comparison by hand.
 
 **Licensing note:** `the-stylus.png` is Magic: The Gathering card art, and the app
 is unofficial fan content. Wizards' Fan Content Policy permits exactly that —

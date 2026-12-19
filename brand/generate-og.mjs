@@ -1,17 +1,24 @@
 /**
- * Generates the app icon squares, one per app:
+ * Renders the one app square the hub still serves:
  *
- *   icons/<slug>.png  512x512, the app's own icon on the brand ground
+ *   static/og/icons/data-tracker.png  512x512, the extension's icon on the
+ *                                     brand ground
  *
- * An app points its `og:image` at the square by absolute URL, and `/feedback/`
- * draws it at 24px beside the app's name. The hub's own card (`static/og.png`)
- * is a different image from a different generator: `generate-icons.mjs`.
+ * The four hosted apps serve their own square at
+ * `https://barbuz.github.io/<slug>/og.png`, rendered in their own repos, because
+ * the icon is the only input and it changes there. The extension has no site of
+ * its own, so its square lives here and `/feedback/` draws it at 24px beside the
+ * name. The frame is the same one the apps carry: this file is the reference for
+ * its numbers.
+ *
+ * The hub's own card (`static/og.png`) is a different image from a different
+ * generator: `generate-icons.mjs`.
  *
  * An app icon is somebody else's raster or vector art, not a stroke, so it goes
  * through resvg rather than the hand-rolled rasterizer.
  *
- *   npm run og          write the images
- *   npm run og:check    fail if the committed images are stale
+ *   npm run og          write the image
+ *   npm run og:check    fail if the committed image is stale
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -24,13 +31,7 @@ const OUT = join(ROOT, 'static', 'og', 'icons');
 
 const BG = '#0a0e17';
 
-const APPS = [
-  { slug: 'match-the-gatherer', icon: 'match-the-gatherer.png' },
-  { slug: 'byom', icon: 'byom.svg' },
-  { slug: 'digitofono', icon: 'digitofono.svg' },
-  { slug: 'the-stylus', icon: 'the-stylus.png' },
-  { slug: 'data-tracker', icon: 'data-tracker.png' },
-];
+const APPS = [{ slug: 'data-tracker', icon: 'data-tracker.png' }];
 
 const SQUARE = 512;
 const SQUARE_ICON = 384;

@@ -53,6 +53,10 @@
   let panel: HTMLElement | undefined = $state();
 
   const meta = $derived(app ? (APPS[app] ?? null) : null);
+  // The icon of a hosted app is served by that app, so it is absent in a local
+  // build. Remember which slug failed rather than a boolean: changing the app
+  // tries its icon again, with no reset to remember.
+  let iconBroken = $state('');
   const isBug = $derived(!!app && kind === 'bug');
   const prompt = $derived(isBug ? 'what happened' : 'what do you want to tell me');
   const placeholder = $derived(
@@ -305,7 +309,15 @@
 
           {#if meta}
             <p class="appline">
-              <img src={meta.icon} alt="" width="24" height="24" />
+              {#if iconBroken !== app}
+                <img
+                  src={meta.icon}
+                  alt=""
+                  width="24"
+                  height="24"
+                  onerror={() => (iconBroken = app)}
+                />
+              {/if}
               <span>{meta.name}</span>
             </p>
           {:else}

@@ -20,7 +20,7 @@ An app is branded when it takes all of these:
   recorded fixed theme).
 - **The voice** from [`VOICE-NOTES.md`](./VOICE-NOTES.md).
 - **The credits line**: "made by" followed by the lockup, linking to the hub.
-- **A square social image**, served from the hub.
+- **A square social image**, served by the app itself at `/og.png`.
 - **An MIT licence**: a `LICENSE` file (copy one from an existing app: the
   standard text, © 2026 Leo Ghignone) and a `"license": "MIT"` field in
   `package.json`. Add a `NOTICE` excluding the app's icons, the barbuz mark and
@@ -254,46 +254,46 @@ The source link and the tip link usually sit beside it, separated by `·`:
 <meta property="og:title" content="yourapp" />
 <meta property="og:description" content="One sentence that says what it is." />
 <meta property="og:url" content="https://barbuz.github.io/yourapp/" />
-<meta property="og:image" content="https://barbuz.github.io/og/icons/yourapp.png" />
+<meta property="og:image" content="https://barbuz.github.io/yourapp/og.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
 <meta property="og:image:alt" content="The yourapp app icon." />
 <meta name="twitter:card" content="summary" />
 ```
 
-The hub keeps this square for every app, and `/feedback/` draws it beside the
-app's name. The four current apps serve their own `/og.png` from their own repo;
-either home is fine, but pick one, because two copies drift. Discord's default
-layout is the small thumbnail; a square image keeps it a clean icon. `twitter:card` set to `summary`
-is not one of Discord's layout values, so it leaves that default alone; it is
-there for X, which uses it to choose its own small card.
+The image lives in the app's repo, because the icon is its only input and it
+changes there; the frame is the hub's. `/feedback/` draws the app's
+`/<slug>/og.png` beside its name, and the app is deployed whenever that page can
+be reached, since the link into it lives in the app. Discord's default layout is
+the small thumbnail, and a square keeps it a clean icon. `twitter:card` set to
+`summary` is not one of Discord's layout values, so it leaves that default
+alone; it is there for X, which uses it to choose its own small card.
 
 **No `og:site_name`.** The app is its own identity, not a page of the barbuz
 site. The credits line is the only brand it shares.
 
-The hub's copy is generated **here**, because the generator lives here and CI
-checks it:
+The square is rendered **in the app's repo**, from the frame in
+`brand/generate-og.mjs` (icon at 384px, 64px inset, 0.223 corner ratio, ground
+`#0a0e17`; the script is small and worth copying):
 
-1. Copy the app's icon into `barbuz/barbuz.github.io` at
+1. Render `og.png` at the app's `public/` root and commit it.
+2. Point the app's `og:image` at `https://barbuz.github.io/<slug>/og.png`.
+3. Copy the app's icon into `barbuz/barbuz.github.io` at
    `brand/app-icons/<slug>.png` or `<slug>.svg`, and record its source in
-   `brand/app-icons/README.md`.
-2. Add `{ slug, icon }` to the `APPS` array in `brand/generate-og.mjs`.
-3. Run `npm ci && npm run og` in the hub and commit
-   `static/og/icons/<slug>.png`. CI runs `npm run og:check`.
-4. Point the app's `og:image` at
-   `https://barbuz.github.io/og/icons/<slug>.png`.
+   `brand/app-icons/README.md`. That copy is the reference art for the frame.
 
-Step 1 is a manual copy, so a daily workflow watches the app repos instead: it
+Step 3 is a manual copy, so a daily workflow watches the app repos instead: it
 compares each copy with its source and opens an issue when one drifts. When that
-issue arrives, copy the new file and rerun step 3.
+issue arrives, copy the new file and have the app re-render its square.
 
 Finally, list the app on the hub: add a row to the `apps` or `tools` array in
 `src/lib/BarbuzFace.svelte` (`tag`, `name`, `href`, `repo`, `body`). The tag is a
 lowercase label naming what the app is, not its technology.
 
 Then teach `/feedback/` its face: add an entry to `src/lib/apps.ts` with the
-display name, the icon (`/og/icons/<slug>.png`, which `npm run og` already
-builds) and a placeholder in the app's voice. Write the placeholder as the
+display name, the icon (`/<slug>/og.png`, the square the app serves; the
+extension uses `/og/icons/data-tracker.png`, the one the hub renders) and a
+placeholder in the app's voice. Write the placeholder as the
 first line of a real report and let it be slightly silly — it is the only
 example the reader gets, and a dry one gets a dry report. A slug that is
 missing there is not fatal: the page falls back to the boxed slug.

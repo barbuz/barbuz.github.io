@@ -70,8 +70,10 @@ jobs:
             '```' \
             '' \
             'To fix: copy the new file into `brand/app-icons/`, correct its row in' \
-            '`brand/app-icons/README.md` if the path moved, then run `npm run og` and' \
-            'commit `static/og/icons/<slug>.png`. This issue closes itself on the first' \
+            '`brand/app-icons/README.md` if the path moved, then have the app re-render' \
+            'its own `og.png` (frame: `brand/generate-og.mjs`). The extension is the' \
+            'exception: its square is rendered here, so run `npm run og` and commit' \
+            '`static/og/icons/data-tracker.png`. This issue closes itself on the first' \
             'run where the copies match again.' \
             '' \
             'Opened automatically by `.github/workflows/icon-drift.yml`. No reply needed.')

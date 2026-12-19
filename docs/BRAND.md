@@ -43,8 +43,8 @@ The rules a new colour or component has to survive:
 | `brand/tokens.css`, `brand/tokens.js` | Generated. Never hand-edit. |
 | `brand/mark.mjs` | The mark's geometry and the SVG builders. |
 | `brand/generate-icons.mjs` | Rasterizes the mark into the favicon and icon set. |
-| `brand/generate-og.mjs` | Builds the square `static/og/icons/<slug>.png` for each app. |
-| `brand/app-icons/` | Copies of each app's own icon, read by `generate-og.mjs`. |
+| `brand/generate-og.mjs` | Renders `static/og/icons/data-tracker.png`, the one app square the hub serves. |
+| `brand/app-icons/` | Copies of each app's own icon: the frame's reference art and the drift check's pins. |
 | `static/papers/` | The Leo face's publications, self-hosted. |
 
 ```bash
@@ -67,8 +67,10 @@ npm run og:check        # CI: fail on drift
 - The voice from `docs/VOICE-NOTES.md`, written in the app's own register.
 - The **credits line**: "made by" followed by the lockup, linking to the hub.
   Placement is the app's own call.
-- A square social image served from the hub: `static/og/icons/<slug>.png`,
-  which the app points at by absolute URL.
+- A square social image served by the app itself:
+  `https://barbuz.github.io/<slug>/og.png`, rendered in the app's repo on the
+  hub's frame. The extension is the exception: no site, so the hub serves its
+  square.
 - An **MIT licence**: a `LICENSE` file and a `"license": "MIT"` field. The apps
   are MIT; the hub's code is MIT too, but its content and brand assets are
   excluded in `NOTICE`.
@@ -121,7 +123,8 @@ version:
 3. Write the copy in the app's register, following `VOICE-NOTES.md`.
 4. Add day/night, resolved before first paint.
 5. Add the credits line and a link back to the hub.
-6. Copy the app's icon into `brand/app-icons/` and run `npm run og`.
+6. Render the square at `/og.png` (frame: `brand/generate-og.mjs`) and copy the
+   app's icon into `brand/app-icons/`.
 7. Declare the card with an absolute `og:image` and **no** `og:site_name`.
 8. Re-check contrast against that app's actual backgrounds.
 9. Link the app from the hub's `apps` / `tools` arrays in
