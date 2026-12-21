@@ -116,7 +116,7 @@
       ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
       : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how has your day been so far."
   );
-  const subject = $derived(`feedback: ${name} (${isBug ? 'bug' : 'note'})`);
+  const subject = $derived(`${name} ${isBug ? 'bug report' : 'feedback'}`);
   const remaining = $derived(MAX - message.length);
 
   /**
@@ -140,10 +140,17 @@
    * The mail route exists for pictures, and a `mailto:` URL is the only way to
    * one. The log rides in the body while it fits: every app's snapshot does, and
    * a map's diagnostic with a handful of points does. Past the ceiling the mail
-   * handler truncates the URL, which loses the log without saying so, so the
-   * link downloads it instead and the draft says to attach it.
+   * handler truncates the URL, which loses the log without saying so, and no
+   * platform can be handed the file in the same tap. A share sheet refuses it as
+   * often as it takes it — Chrome for Android answers `canShare` with a yes and
+   * then throws `NotAllowedError` — and a download started beside a `mailto:`
+   * lands only when the reader comes back, or never where the browser asks
+   * where to save and the mail app takes the page first. So the log is two taps
+   * and two links, in that order, and the hint says so.
    */
   const MAIL_MAX = 1800;
+  const LOG_NOTE =
+    '[the log was too long to put in this link: attach the downloaded log file before sending]';
 
   function mailtoUrl(text: string): string {
     return `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
@@ -159,26 +166,12 @@
       };
     }
     const dropped = withLog !== null;
-    const text =
-      report(false) +
-      (dropped
-        ? '\n[the log was too long to put in this link: it downloads when you click, so attach it before sending]\n'
-        : '');
+    const text = report(false) + (dropped ? `\n${LOG_NOTE}\n` : '');
     return {
       href: mailtoUrl(text),
       dropped,
-      hint: dropped
-        ? 'The log is too long for a mail link, so it downloads when you click — attach it to the draft.'
-        : 'This link will include the content you have filled above.'
+      hint: 'This link will include what you filled in above.'
     };
-  }
-
-  function mailClicked(): void {
-    if (!mail().dropped || !logFile || !log) return;
-    const file = document.createElement('a');
-    file.href = logFile;
-    file.download = fileName(log, app);
-    file.click();
   }
 
   function size(text: string): string {
@@ -670,7 +663,15 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          <a href={mail().href} onclick={mailClicked}>send it by email</a>. {mail().hint}
+          {#if mail().dropped}
+            <a href={mail().href}>send it by email</a> — the log is too long for a mail
+            link, so <a
+              href={logFile || undefined}
+              download={log ? fileName(log, app) : undefined}>download it</a
+            > first and attach it to the draft.
+          {:else}
+            <a href={mail().href}>send it by email</a>. {mail().hint}
+          {/if}
         </p>
 
         <div class="fb__actions">

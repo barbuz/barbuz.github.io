@@ -152,7 +152,8 @@ that are easy to break live here:
   one `message` field** — what the reader wrote, a rule, then the attached
   detail — because split across fields the service prints them in its own
   order, which puts the log above the sentence that explains it. The `subject`
-  names the app. A rejected or unreachable POST falls back to "copy the
+  is the app and what it is — `the stylus bug report`, `byom feedback` — so the
+  inbox sorts by app without a tag to parse. A rejected or unreachable POST falls back to "copy the
   report", which is the only path that needs no third party. No analytics, no
   cookies, no required email — that is the point of the page, not an oversight.
 - **Pictures go by mail, and the log rides along while it fits.** A `mailto:`
@@ -162,10 +163,15 @@ that are easy to break live here:
   whole URL stays under 1800 characters — the ceiling older mail handlers
   assume — which covers every app's snapshot (byom's library log is a 1.1 KB
   URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
-  (the stylus's 42 KB). Past the ceiling the link downloads the log and the
-  draft says to attach it, because a URL the handler truncates drops the log
-  without saying anything. It is a route for one job, not a second delivery
-  path.
+  (the stylus's 42 KB). Past the ceiling a mail URL would be truncated, which
+  drops the log without saying anything, and no platform can be handed the file
+  in the same tap: a share sheet refuses it as often as it takes it (Chrome for
+  Android answers `canShare` with a yes and then throws `NotAllowedError`), and
+  a download started beside a `mailto:` lands only when the reader comes back —
+  or never, where the browser asks where to save and the mail app takes the page
+  first. So the log is **two taps and two links, in that order**: *download it*,
+  then *send it by email* and attach the file. The draft carries a bracketed line
+  saying so. It is a route for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
