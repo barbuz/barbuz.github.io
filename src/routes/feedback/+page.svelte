@@ -68,6 +68,9 @@
   let shareFirst = $state(false);
   // A sheet that refused once will refuse again: fall back to the download.
   let shareBroken = $state(false);
+  // The phone fallback saves the log before the draft opens, so the hint can
+  // stop asking for it once it is on disk.
+  let savedLog = $state(false);
   let trap = $state('');
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
   let copyKey = $state('Ctrl+C');
@@ -151,6 +154,9 @@
    * attach it. A phone has a share sheet, which carries the file itself.
    */
   const MAIL_MAX = 1800;
+  // There is no download-finished event, so this is a guess at how long the
+  // browser needs to take the file before the mail app takes the page.
+  const SAVE_WAIT = 700;
   const LOG_NOTE =
     '[the log was too long to put in this link: attach the downloaded log file before sending]';
 
@@ -178,13 +184,14 @@
 
   /**
    * `inline` puts the log in the body, `download` saves it on the mail click,
-   * `share` hands the file to the share sheet, `manual` offers the download as a
-   * link of its own. The href is the mail route in all four: it is what the link
-   * does with no JavaScript, and what `share` falls back to.
+   * `share` hands the file to the share sheet, `wait` saves it and opens the
+   * draft a moment later. The href is the mail route in all four: it is what the
+   * link does with no JavaScript, and what a second tap does once the log is
+   * saved.
    */
   function mail(): {
     href: string;
-    mode: 'inline' | 'download' | 'share' | 'manual';
+    mode: 'inline' | 'download' | 'share' | 'wait';
     label: string;
     hint: string;
     text: string;
@@ -221,12 +228,21 @@
         text: body
       };
     }
-    // A phone whose browser cannot share files: a download started on the mail
-    // tap would land only after the reader came back from the mail app, so the
-    // download is a step of its own. A desktop is not switching apps and keeps
-    // the one tap.
+    // A phone with no file share to hand to: save the log first and open the
+    // draft once the browser has taken it. The wait is a guess, so the hint
+    // names what happened, and a second tap opens the draft with no download.
     if (shareFirst) {
-      return { href, mode: 'manual', label: '', hint: '', text: body };
+      const refused = "The share sheet wouldn't take the file";
+      const reason = shareBroken ? refused : 'The log is too long for a mail link';
+      return {
+        href,
+        mode: 'wait',
+        label: 'send it by email',
+        hint: savedLog
+          ? `${reason}, so the log is saved — attach it to the draft.`
+          : `${reason}, so it saves first and the draft opens a moment later — attach the file.`,
+        text: body
+      };
     }
     return {
       href,
@@ -243,6 +259,15 @@
       saveLog();
       return;
     }
+    if (link.mode === 'wait') {
+      // Saved already: the anchor is a plain mail link from here.
+      if (savedLog) return;
+      event.preventDefault();
+      saveLog();
+      savedLog = true;
+      setTimeout(() => (location.href = link.href), SAVE_WAIT);
+      return;
+    }
     if (link.mode !== 'share') return;
     const file = logAsFile();
     if (!file) return;
@@ -252,9 +277,13 @@
     } catch (error) {
       // A cancelled sheet is a decision, not a failure.
       if ((error as DOMException)?.name === 'AbortError') return;
-      // No share target, or the browser refused. Never open a draft without the
-      // log: the hint turns into the two steps and the reader takes them.
+      // No share target, or the browser refused the file — Chrome on Android
+      // answers canShare with a yes and then says no. Take the route a phone
+      // with no share gets, in the same tap: save the log, then the draft.
       shareBroken = true;
+      savedLog = true;
+      saveLog();
+      setTimeout(() => (location.href = link.href), SAVE_WAIT);
     }
   }
 
@@ -750,21 +779,7 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          {#if mail().mode === 'manual'}
-            {#if shareBroken}
-              the share sheet wouldn't take the file: <a
-                href={logFile || undefined}
-                download={log ? fileName(log, app) : undefined}>download it</a
-              >, then <a href={mail().href}>send it by email</a> and attach the file.
-            {:else}
-              the log is too long to go in a mail link: <a
-                href={logFile || undefined}
-                download={log ? fileName(log, app) : undefined}>download it</a
-              >, then <a href={mail().href}>send it by email</a> and attach the file.
-            {/if}
-          {:else}
-            <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
-          {/if}
+          <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
         </p>
 
         <div class="fb__actions">
