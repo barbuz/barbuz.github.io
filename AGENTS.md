@@ -163,21 +163,14 @@ that are easy to break live here:
   assume — which covers every app's snapshot (byom's library log is a 1.1 KB
   URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
   (the stylus's 42 KB). Past the ceiling a mail URL would be truncated, which
-  drops the log without saying anything, so the platform decides how to keep
-  it. A desktop mail client can only be handed a body: the log is downloaded on
-  the mail click and the draft's bracketed line says to attach it. A phone has
-  a share sheet that carries the file itself, so the link reads **share it** and
-  nothing downloads — a download started on the same tap as a `mailto:` lands
-  only when the reader comes back from the mail app, which reads as a log that
-  never arrived. The phone is `hover: none` and `pointer: coarse` *and*
-  `navigator.canShare` with the file. A phone with nothing to hand the file to —
-  Firefox for Android has no Web Share, and Chrome for Android answers
-  `canShare` with a yes and then refuses the file with `NotAllowedError` — saves
-  the log and opens the draft 700 ms later, in the same tap. There is no
-  download-finished event, so that wait is a guess at how long the browser needs
-  to take the file; the hint says what happened, and the link stays a plain mail
-  link, so a second tap opens the draft with no second download. It is a route
-  for one job, not a second delivery path.
+  drops the log without saying anything, and no platform can be handed the file
+  in the same tap: a share sheet refuses it as often as it takes it (Chrome for
+  Android answers `canShare` with a yes and then throws `NotAllowedError`), and
+  a download started beside a `mailto:` lands only when the reader comes back —
+  or never, where the browser asks where to save and the mail app takes the page
+  first. So the log is **two taps and two links, in that order**: *download it*,
+  then *send it by email* and attach the file. The draft carries a bracketed line
+  saying so. It is a route for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
