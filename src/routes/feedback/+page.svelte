@@ -116,7 +116,7 @@
       ? "Say what you were doing and what you expected. If you leave your email below I'll let you know when the bug is fixed."
       : "Anything: something that you'd like to see, some question you have, what do you think about my apps, how has your day been so far."
   );
-  const subject = $derived(`feedback: ${name} (${isBug ? 'bug' : 'note'})`);
+  const subject = $derived(`${name} ${isBug ? 'bug report' : 'feedback'}`);
   const remaining = $derived(MAX - message.length);
 
   /**

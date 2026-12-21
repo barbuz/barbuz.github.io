@@ -152,7 +152,8 @@ that are easy to break live here:
   one `message` field** — what the reader wrote, a rule, then the attached
   detail — because split across fields the service prints them in its own
   order, which puts the log above the sentence that explains it. The `subject`
-  names the app. A rejected or unreachable POST falls back to "copy the
+  is the app and what it is — `the stylus bug report`, `byom feedback` — so the
+  inbox sorts by app without a tag to parse. A rejected or unreachable POST falls back to "copy the
   report", which is the only path that needs no third party. No analytics, no
   cookies, no required email — that is the point of the page, not an oversight.
 - **Pictures go by mail, and the log rides along while it fits.** A `mailto:`
