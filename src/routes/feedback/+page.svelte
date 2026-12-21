@@ -136,12 +136,49 @@
     return text + '\n';
   }
 
-  // The mail route exists for pictures: a mailto: URL cannot carry the log, so
-  // it goes without it, and the reader's mail client is the attachment UI.
-  function mailtoHref(): string {
-    return `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      report(false)
-    )}`;
+  /**
+   * The mail route exists for pictures, and a `mailto:` URL is the only way to
+   * one. The log rides in the body while it fits: every app's snapshot does, and
+   * a map's diagnostic with a handful of points does. Past the ceiling the mail
+   * handler truncates the URL, which loses the log without saying so, so the
+   * link downloads it instead and the draft says to attach it.
+   */
+  const MAIL_MAX = 1800;
+
+  function mailtoUrl(text: string): string {
+    return `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  }
+
+  function mail(): { href: string; dropped: boolean; hint: string } {
+    const withLog = isBug && includeLog && log ? mailtoUrl(report(true)) : null;
+    if (withLog && withLog.length <= MAIL_MAX) {
+      return {
+        href: withLog,
+        dropped: false,
+        hint: 'The link carries what you filled in above, the log included.'
+      };
+    }
+    const dropped = withLog !== null;
+    const text =
+      report(false) +
+      (dropped
+        ? '\n[the log was too long to put in this link: it downloads when you click, so attach it before sending]\n'
+        : '');
+    return {
+      href: mailtoUrl(text),
+      dropped,
+      hint: dropped
+        ? 'The log is too long for a mail link, so it downloads when you click — attach it to the draft.'
+        : 'This link will include the content you have filled above.'
+    };
+  }
+
+  function mailClicked(): void {
+    if (!mail().dropped || !logFile || !log) return;
+    const file = document.createElement('a');
+    file.href = logFile;
+    file.download = fileName(log, app);
+    file.click();
   }
 
   function size(text: string): string {
@@ -633,8 +670,7 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          <a href={mailtoHref()}>send it by email</a>. This link will include the content you have
-          filled above.
+          <a href={mail().href} onclick={mailClicked}>send it by email</a>. {mail().hint}
         </p>
 
         <div class="fb__actions">
