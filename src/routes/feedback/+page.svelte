@@ -140,8 +140,10 @@
    * The mail route exists for pictures, and a `mailto:` URL is the only way to
    * one. The log rides in the body while it fits: every app's snapshot does, and
    * a map's diagnostic with a handful of points does. Past the ceiling the mail
-   * handler truncates the URL, which loses the log without saying so, so the
-   * link downloads it instead and the draft says to attach it.
+   * handler truncates the URL, which loses the log without saying so, so the log
+   * is offered as a download beside the link. Never on the same tap: on a phone
+   * the mail app opens first and a download started with it lands only when the
+   * reader comes back, which reads as a log that never arrived.
    */
   const MAIL_MAX = 1800;
 
@@ -162,23 +164,13 @@
     const text =
       report(false) +
       (dropped
-        ? '\n[the log was too long to put in this link: it downloads when you click, so attach it before sending]\n'
+        ? '\n[the log was too long to put in this link: attach the downloaded log file before sending]\n'
         : '');
     return {
       href: mailtoUrl(text),
       dropped,
-      hint: dropped
-        ? 'The log is too long for a mail link, so it downloads when you click — attach it to the draft.'
-        : 'This link will include the content you have filled above.'
+      hint: 'This link will include the content you have filled above.'
     };
-  }
-
-  function mailClicked(): void {
-    if (!mail().dropped || !logFile || !log) return;
-    const file = document.createElement('a');
-    file.href = logFile;
-    file.download = fileName(log, app);
-    file.click();
   }
 
   function size(text: string): string {
@@ -670,7 +662,15 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          <a href={mail().href} onclick={mailClicked}>send it by email</a>. {mail().hint}
+          {#if mail().dropped}
+            the log is too long to go in a mail link: <a
+              href={logFile || undefined}
+              download={log ? fileName(log, app) : undefined}>download it</a
+            >, then <a href={mail().href}>send it by email</a> and attach the file. The send it
+            button above carries the log without a mail app.
+          {:else}
+            <a href={mail().href}>send it by email</a>. {mail().hint}
+          {/if}
         </p>
 
         <div class="fb__actions">

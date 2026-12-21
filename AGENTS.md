@@ -162,10 +162,13 @@ that are easy to break live here:
   whole URL stays under 1800 characters — the ceiling older mail handlers
   assume — which covers every app's snapshot (byom's library log is a 1.1 KB
   URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
-  (the stylus's 42 KB). Past the ceiling the link downloads the log and the
-  draft says to attach it, because a URL the handler truncates drops the log
-  without saying anything. It is a route for one job, not a second delivery
-  path.
+  (the stylus's 42 KB). Past the ceiling the page offers the log as a download
+  beside the mail link, never on the same tap: on a phone the mail app opens
+  first and a download started with it lands only when the reader comes back,
+  which reads as a log that never arrived. The draft carries a bracketed line
+  saying to attach the file, and the hint points at **send it**, which carries
+  the log without a mail app at all. It is a route for one job, not a second
+  delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
