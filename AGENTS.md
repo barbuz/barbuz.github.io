@@ -170,12 +170,14 @@ that are easy to break live here:
   nothing downloads — a download started on the same tap as a `mailto:` lands
   only when the reader comes back from the mail app, which reads as a log that
   never arrived. The phone is `hover: none` and `pointer: coarse` *and*
-  `navigator.canShare` with the file. A phone whose browser cannot share files —
-  Firefox for Android has no Web Share — gets two steps instead: download it,
-  then send it by email and attach the file. A sheet that refuses flips to those
-  two steps and says so, and stops there: the page never opens a draft without
-  the log. It is
-  a route for one job, not a second delivery path.
+  `navigator.canShare` with the file. A phone with nothing to hand the file to —
+  Firefox for Android has no Web Share, and Chrome for Android answers
+  `canShare` with a yes and then refuses the file with `NotAllowedError` — saves
+  the log and opens the draft 700 ms later, in the same tap. There is no
+  download-finished event, so that wait is a guess at how long the browser needs
+  to take the file; the hint says what happened, and the link stays a plain mail
+  link, so a second tap opens the draft with no second download. It is a route
+  for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
