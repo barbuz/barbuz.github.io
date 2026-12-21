@@ -155,11 +155,17 @@ that are easy to break live here:
   names the app. A rejected or unreachable POST falls back to "copy the
   report", which is the only path that needs no third party. No analytics, no
   cookies, no required email — that is the point of the page, not an oversight.
-- **Pictures go by mail.** A `mailto:` link under the field composes the report
-  for the reader's client, which is the only attachment UI the page has: a form
-  POST cannot carry a file, and Web3Forms' uploads are a paid feature. It
-  deliberately sends no log — a mailto: URL has nowhere to put a log that runs
-  to tens of KB. It is a route for one job, not a second delivery path.
+- **Pictures go by mail, and the log rides along while it fits.** A `mailto:`
+  link under the field composes the report for the reader's client, which is the
+  only attachment UI the page has: a form POST cannot carry a file, and
+  Web3Forms' uploads are a paid feature. The log goes in the body while the
+  whole URL stays under 1800 characters — the ceiling older mail handlers
+  assume — which covers every app's snapshot (byom's library log is a 1.1 KB
+  URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
+  (the stylus's 42 KB). Past the ceiling the link downloads the log and the
+  draft says to attach it, because a URL the handler truncates drops the log
+  without saying anything. It is a route for one job, not a second delivery
+  path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`
   (`{app, at, version, label, text}`) on an explicit "send feedback" click and
