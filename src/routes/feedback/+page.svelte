@@ -170,7 +170,7 @@
     return {
       href: mailtoUrl(text),
       dropped,
-      hint: 'This link will include the content you have filled above.'
+      hint: 'This link will include what you filled in above.'
     };
   }
 
@@ -664,10 +664,11 @@
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
           {#if mail().dropped}
-            the log is too long to go in a mail link: <a
+            <a href={mail().href}>send it by email</a> — the log is too long for a mail
+            link, so <a
               href={logFile || undefined}
               download={log ? fileName(log, app) : undefined}>download it</a
-            >, then <a href={mail().href}>send it by email</a> and attach the file.
+            > first and attach it to the draft.
           {:else}
             <a href={mail().href}>send it by email</a>. {mail().hint}
           {/if}
