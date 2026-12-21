@@ -178,13 +178,13 @@
 
   /**
    * `inline` puts the log in the body, `download` saves it on the mail click,
-   * `share` hands the file to the share sheet. The href is the mail route in all
-   * three: it is what the link does with no JavaScript, and what `share` falls
-   * back to.
+   * `share` hands the file to the share sheet, `manual` offers the download as a
+   * link of its own. The href is the mail route in all four: it is what the link
+   * does with no JavaScript, and what `share` falls back to.
    */
   function mail(): {
     href: string;
-    mode: 'inline' | 'download' | 'share';
+    mode: 'inline' | 'download' | 'share' | 'manual';
     label: string;
     hint: string;
     text: string;
@@ -221,6 +221,13 @@
         text: body
       };
     }
+    // A phone whose browser cannot share files: a download started on the mail
+    // tap would land only after the reader came back from the mail app, so the
+    // download is a step of its own. A desktop is not switching apps and keeps
+    // the one tap.
+    if (shareFirst) {
+      return { href, mode: 'manual', label: '', hint: '', text: body };
+    }
     return {
       href,
       mode: 'download',
@@ -245,11 +252,9 @@
     } catch (error) {
       // A cancelled sheet is a decision, not a failure.
       if ((error as DOMException)?.name === 'AbortError') return;
-      // No share target, or the browser refused: save the log now, and let the
-      // next tap take the desktop route, where the mail link is a real click.
+      // No share target, or the browser refused. Never open a draft without the
+      // log: the hint turns into the two steps and the reader takes them.
       shareBroken = true;
-      saveLog();
-      location.href = link.href;
     }
   }
 
@@ -745,7 +750,14 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
+          {#if mail().mode === 'manual'}
+            the log is too long to go in a mail link: <a
+              href={logFile || undefined}
+              download={log ? fileName(log, app) : undefined}>download it</a
+            >, then <a href={mail().href}>send it by email</a> and attach the file.
+          {:else}
+            <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
+          {/if}
         </p>
 
         <div class="fb__actions">
