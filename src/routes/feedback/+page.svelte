@@ -63,6 +63,11 @@
   // sending one app's log under another's bug.
   let held = $state<{ for: string; data: Attachment } | null>(null);
   let includeLog = $state(true);
+  // Whether a long log should go by the share sheet rather than a download.
+  // Asked after mount: the page is prerendered, and a server has no pointer.
+  let shareFirst = $state(false);
+  // A sheet that refused once will refuse again: fall back to the download.
+  let shareBroken = $state(false);
   let trap = $state('');
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
   let copyKey = $state('Ctrl+C');
@@ -140,37 +145,112 @@
    * The mail route exists for pictures, and a `mailto:` URL is the only way to
    * one. The log rides in the body while it fits: every app's snapshot does, and
    * a map's diagnostic with a handful of points does. Past the ceiling the mail
-   * handler truncates the URL, which loses the log without saying so, so the log
-   * is offered as a download beside the link. Never on the same tap: on a phone
-   * the mail app opens first and a download started with it lands only when the
-   * reader comes back, which reads as a log that never arrived.
+   * handler truncates the URL, which loses the log without saying so, and the
+   * platform decides how to keep it. A desktop mail client can only be handed a
+   * body, so the log is downloaded on the same click and the draft says to
+   * attach it. A phone has a share sheet, which carries the file itself.
    */
   const MAIL_MAX = 1800;
+  const LOG_NOTE =
+    '[the log was too long to put in this link: attach the downloaded log file before sending]';
 
   function mailtoUrl(text: string): string {
     return `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   }
 
-  function mail(): { href: string; dropped: boolean; hint: string } {
+  function logAsFile(): File | null {
+    if (!log || typeof File === 'undefined') return null;
+    return new File([log.text], fileName(log, app), { type: 'text/plain;charset=utf-8' });
+  }
+
+  function canShareLog(): boolean {
+    const file = logAsFile();
+    return !!file && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [file] });
+  }
+
+  function saveLog(): void {
+    if (!logFile) return;
+    const link = document.createElement('a');
+    link.href = logFile;
+    link.download = log ? fileName(log, app) : 'log.txt';
+    link.click();
+  }
+
+  /**
+   * `inline` puts the log in the body, `download` saves it on the mail click,
+   * `share` hands the file to the share sheet. The href is the mail route in all
+   * three: it is what the link does with no JavaScript, and what `share` falls
+   * back to.
+   */
+  function mail(): {
+    href: string;
+    mode: 'inline' | 'download' | 'share';
+    label: string;
+    hint: string;
+    text: string;
+  } {
+    const body = report(false);
     const withLog = isBug && includeLog && log ? mailtoUrl(report(true)) : null;
     if (withLog && withLog.length <= MAIL_MAX) {
       return {
         href: withLog,
-        dropped: false,
-        hint: 'The link carries what you filled in above, the log included.'
+        mode: 'inline',
+        label: 'send it by email',
+        hint: 'The link carries what you filled in above, the log included.',
+        text: report(true)
       };
     }
+
     const dropped = withLog !== null;
-    const text =
-      report(false) +
-      (dropped
-        ? '\n[the log was too long to put in this link: attach the downloaded log file before sending]\n'
-        : '');
+    const href = mailtoUrl(dropped ? `${body}\n${LOG_NOTE}\n` : body);
+    if (!dropped) {
+      return {
+        href,
+        mode: 'inline',
+        label: 'send it by email',
+        hint: 'This link will include the content you have filled above.',
+        text: body
+      };
+    }
+    if (shareFirst && !shareBroken && canShareLog()) {
+      return {
+        href,
+        mode: 'share',
+        label: 'share it',
+        hint: 'The log is too long for a mail link, so it goes with the share sheet — pick your mail app there and it arrives attached.',
+        text: body
+      };
+    }
     return {
-      href: mailtoUrl(text),
-      dropped,
-      hint: 'This link will include the content you have filled above.'
+      href,
+      mode: 'download',
+      label: 'send it by email',
+      hint: 'The log is too long for a mail link, so it downloads when you click — attach it to the draft.',
+      text: body
     };
+  }
+
+  async function mailTapped(event: MouseEvent): Promise<void> {
+    const link = mail();
+    if (link.mode === 'download') {
+      saveLog();
+      return;
+    }
+    if (link.mode !== 'share') return;
+    const file = logAsFile();
+    if (!file) return;
+    event.preventDefault();
+    try {
+      await navigator.share({ files: [file], title: subject, text: link.text });
+    } catch (error) {
+      // A cancelled sheet is a decision, not a failure.
+      if ((error as DOMException)?.name === 'AbortError') return;
+      // No share target, or the browser refused: save the log now, and let the
+      // next tap take the desktop route, where the mail link is a real click.
+      shareBroken = true;
+      saveLog();
+      location.href = link.href;
+    }
   }
 
   function size(text: string): string {
@@ -381,6 +461,9 @@
     ];
 
     copyKey = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘C' : 'Ctrl+C';
+    // A phone's share sheet can carry the log as a file; a desktop's mail client
+    // cannot, and gets the download instead.
+    shareFirst = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
     if (params.get('sent') === '1') stage = 'posted';
   });
@@ -662,15 +745,7 @@
 
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
-          {#if mail().dropped}
-            the log is too long to go in a mail link: <a
-              href={logFile || undefined}
-              download={log ? fileName(log, app) : undefined}>download it</a
-            >, then <a href={mail().href}>send it by email</a> and attach the file. The send it
-            button above carries the log without a mail app.
-          {:else}
-            <a href={mail().href}>send it by email</a>. {mail().hint}
-          {/if}
+          <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
         </p>
 
         <div class="fb__actions">
