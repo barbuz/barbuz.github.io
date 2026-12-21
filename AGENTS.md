@@ -173,7 +173,8 @@ that are easy to break live here:
   `navigator.canShare` with the file. A phone whose browser cannot share files —
   Firefox for Android has no Web Share — gets two steps instead: download it,
   then send it by email and attach the file. A sheet that refuses flips to those
-  two steps and stops there: the page never opens a draft without the log. It is
+  two steps and says so, and stops there: the page never opens a draft without
+  the log. It is
   a route for one job, not a second delivery path.
 - **An app attaches its log through `localStorage`.** The apps share
   `barbuz.github.io`, so an app writes `barbuz_feedback_attachment`

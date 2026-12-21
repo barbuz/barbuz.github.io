@@ -751,10 +751,17 @@
         <p class="fb__hint">
           Screenshots can't come through this form. If a picture is the point,
           {#if mail().mode === 'manual'}
-            the log is too long to go in a mail link: <a
-              href={logFile || undefined}
-              download={log ? fileName(log, app) : undefined}>download it</a
-            >, then <a href={mail().href}>send it by email</a> and attach the file.
+            {#if shareBroken}
+              the share sheet wouldn't take the file: <a
+                href={logFile || undefined}
+                download={log ? fileName(log, app) : undefined}>download it</a
+              >, then <a href={mail().href}>send it by email</a> and attach the file.
+            {:else}
+              the log is too long to go in a mail link: <a
+                href={logFile || undefined}
+                download={log ? fileName(log, app) : undefined}>download it</a
+              >, then <a href={mail().href}>send it by email</a> and attach the file.
+            {/if}
           {:else}
             <a href={mail().href} onclick={mailTapped}>{mail().label}</a>. {mail().hint}
           {/if}
