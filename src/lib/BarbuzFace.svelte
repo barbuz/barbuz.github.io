@@ -15,10 +15,10 @@
   const apps: Card[] = [
     {
       tag: 'real world maps',
-      name: 'byom',
-      href: 'https://barbuz.github.io/byom/',
-      repo: 'https://github.com/barbuz/byom',
-      body: 'Bring Your Own Map. Take a photo of any map, add some reference points, then see your live GPS position on it. Even with no signal.'
+      name: 'muap',
+      href: 'https://barbuz.github.io/muap/',
+      repo: 'https://github.com/barbuz/muap',
+      body: 'Maps Usually Are Paper. Take a photo of any map, add some reference points, then see your live GPS position on it. Even with no signal.'
     },
     {
       tag: 'music pad',

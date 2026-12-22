@@ -83,7 +83,7 @@ shared `b` is the hub identity, not an app mark.
 | App | What it takes | Particular attention |
 |---|---|---|
 | `match-the-gatherer` | Tokens, type, day/night, credit, app icon | The reference port: full stack, nothing special. |
-| `byom` | Tokens, type, day/night, credit, app icon | Its icon is a paper map on the ground; the pin is the only colour. Take the icon as the app ships it. |
+| `muap` | Tokens, type, day/night, credit, app icon | Its icon is a paper map on the ground; the pin is the only colour. Take the icon as the app ships it. |
 | `digitofono` | Tokens, type, day/night, credit, app icon | Keeps its expressive UI. |
 | `the-stylus` | Voice, credit, footer links | Deliberately light-touch: keeps its own sky-blue palette and system font, and does not take the tokens. The only shared elements are the credits line and its mark. Its art is permitted fan content — see `brand/app-icons/README.md` for the licence note. Brand work is merged to staging (`the-stylus-staging`); production follows the monthly merge. |
 | `firefox-data-tracker` | Icons from the shared mark, manifest credit | Not branded UI: Firefox's own palette and type, dark only, no credits line. The credit is in the manifest — `developer` (name + hub URL) and `homepage_url` — which `about:addons` and the AMO listing show. |

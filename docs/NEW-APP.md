@@ -35,7 +35,7 @@ It is **not**:
   hub's identity.
 - A shared top bar or footer. The credits line is the only shared element.
 
-Pick one face as the app's default. `byom` is Leo by default; `digitofono` and
+Pick one face as the app's default. `muap` is Leo by default; `digitofono` and
 `match the gatherer` are barbuz. The other face is one toggle away, and both
 palettes ship in the vendored tokens.
 
@@ -106,7 +106,7 @@ and with JS off:
 
 Then resolve the stored choice or the OS preference in an inline `<head>`
 script, before the first paint. This is the pattern the three shared-palette
-apps use (`byom`, `digitofono`, `match the gatherer`):
+apps use (`muap`, `digitofono`, `match the gatherer`):
 
 ```html
 <script>
@@ -124,7 +124,7 @@ apps use (`byom`, `digitofono`, `match the gatherer`):
 </script>
 ```
 
-Use a namespaced storage key: `byom:theme`, `digitofono:theme`, `mtg:theme`.
+Use a namespaced storage key: `muap:theme`, `digitofono:theme`, `mtg:theme`.
 
 Then keep a small store for the toggle and for system changes. A manual choice
 wins; the OS is only the default:
@@ -368,14 +368,14 @@ formatter and its own label.
 
 | App | Where the link is | Label | What the log carries |
 |---|---|---|---|
-| `byom` | the map's menu | `diagnostic log` | the debug screen: transform, points, the fix, the view |
-| `byom` | the map list's footer | `library log` | every map with its footprint, the section counts, storage |
+| `muap` | the map's menu | `diagnostic log` | the debug screen: transform, points, the fix, the view |
+| `muap` | the map list's footer | `library log` | every map with its footprint, the section counts, storage |
 | `the-stylus` | the analysis screen and the footer | `diagnostic log` | the redacted ring buffer |
 | `match the gatherer` | the footer | `game state` | the day, the guesses, the phase |
 
 - **One log per screen, not one log for the app.** A report from the map list
   cannot describe a transform that was never open, and a report from a map
-  cannot say how many maps the list drew. `byom` writes two formatters for this
+  cannot say how many maps the list drew. `muap` writes two formatters for this
   reason — `formatDiagnosticLog` for a map, `formatLibraryLog` for the list —
   and names each in the label. The page prints the label as it arrives, so a new
   name needs no change on the hub.
@@ -384,7 +384,7 @@ formatter and its own label.
   it carries nothing. `the-stylus` has no notes link: a session can fail while
   signing in, while the pod list loads, or inside a deck, and every one of those
   reports is better with the log in it, so both of its buttons are bug reports.
-  `byom` and `match the gatherer` keep one notes link each, at the end of a
+  `muap` and `match the gatherer` keep one notes link each, at the end of a
   guide, where the reader is being told what the app does rather than using it.
 
 **An app that keeps no log still has something to say.** The attachment is a
@@ -408,7 +408,7 @@ neither invents a ring buffer to fill the field. Two rules come with that:
 - Add a second serif, or a bold Leo display. Instrument Serif ships one weight.
 - Set `og:site_name`.
 - Use `↗` on a link that stays inside the app.
-- Title Case an app name in prose: it is `byom`, `digitofono`,
+- Title Case an app name in prose: it is `muap`, `digitofono`,
   `match the gatherer`, `the stylus`.
 - Hand-edit the vendored tokens or the generated OG PNG.
 
@@ -437,7 +437,7 @@ neither invents a ring buffer to fill the field. Two rules come with that:
 
 | App | Use it for |
 |---|---|
-| [`barbuz/byom`](https://github.com/barbuz/byom) | The fullest port: tokens, both faces, fonts pinned to one face in both themes, canvas colours deliberately outside the theme |
+| [`barbuz/muap`](https://github.com/barbuz/muap) | The fullest port: tokens, both faces, fonts pinned to one face in both themes, canvas colours deliberately outside the theme |
 | [`barbuz/match-the-gatherer`](https://github.com/barbuz/match-the-gatherer) | Full stack with a dark default and both type families |
 | [`barbuz/digitofono`](https://github.com/barbuz/digitofono) | A dark-default app that keeps an expressive UI on the shared tokens |
 | [`barbuz/the-stylus-staging`](https://github.com/barbuz/the-stylus-staging) | The deliberate opt-out: own palette and system font, no tokens, credit line only. Production follows the monthly merge |
