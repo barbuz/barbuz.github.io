@@ -35,7 +35,7 @@ It is **not**:
   hub's identity.
 - A shared top bar or footer. The credits line is the only shared element.
 
-Pick one face as the app's default. `muaps` is Leo by default; `digitofono` and
+Pick one face as the app's default. `Muaps` is Leo by default; `digitofono` and
 `match the gatherer` are barbuz. The other face is one toggle away, and both
 palettes ship in the vendored tokens.
 
@@ -106,7 +106,7 @@ and with JS off:
 
 Then resolve the stored choice or the OS preference in an inline `<head>`
 script, before the first paint. This is the pattern the three shared-palette
-apps use (`muaps`, `digitofono`, `match the gatherer`):
+apps use (`Muaps`, `digitofono`, `match the gatherer`):
 
 ```html
 <script>
@@ -368,14 +368,14 @@ formatter and its own label.
 
 | App | Where the link is | Label | What the log carries |
 |---|---|---|---|
-| `muaps` | the map's menu | `diagnostic log` | the debug screen: transform, points, the fix, the view |
-| `muaps` | the map list's footer | `library log` | every map with its footprint, the section counts, storage |
+| `Muaps` | the map's menu | `diagnostic log` | the debug screen: transform, points, the fix, the view |
+| `Muaps` | the map list's footer | `library log` | every map with its footprint, the section counts, storage |
 | `the-stylus` | the analysis screen and the footer | `diagnostic log` | the redacted ring buffer |
 | `match the gatherer` | the footer | `game state` | the day, the guesses, the phase |
 
 - **One log per screen, not one log for the app.** A report from the map list
   cannot describe a transform that was never open, and a report from a map
-  cannot say how many maps the list drew. `muaps` writes two formatters for this
+  cannot say how many maps the list drew. `Muaps` writes two formatters for this
   reason — `formatDiagnosticLog` for a map, `formatLibraryLog` for the list —
   and names each in the label. The page prints the label as it arrives, so a new
   name needs no change on the hub.
@@ -384,7 +384,7 @@ formatter and its own label.
   it carries nothing. `the-stylus` has no notes link: a session can fail while
   signing in, while the pod list loads, or inside a deck, and every one of those
   reports is better with the log in it, so both of its buttons are bug reports.
-  `muaps` and `match the gatherer` keep one notes link each, at the end of a
+  `Muaps` and `match the gatherer` keep one notes link each, at the end of a
   guide, where the reader is being told what the app does rather than using it.
 
 **An app that keeps no log still has something to say.** The attachment is a
@@ -408,8 +408,8 @@ neither invents a ring buffer to fill the field. Two rules come with that:
 - Add a second serif, or a bold Leo display. Instrument Serif ships one weight.
 - Set `og:site_name`.
 - Use `↗` on a link that stays inside the app.
-- Title Case an app name in prose: it is `muaps`, `digitofono`,
-  `match the gatherer`, `the stylus`.
+- Change an app name's own capitalization: `Muaps` is capitalized;
+  `digitofono`, `match the gatherer` and `the stylus` are lowercase.
 - Hand-edit the vendored tokens or the generated OG PNG.
 
 ## Check before calling it done
