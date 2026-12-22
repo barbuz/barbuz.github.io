@@ -16,7 +16,7 @@ of truth for the brand.
   come from the shared mark; its UI keeps Firefox's own palette and type and is
   deliberately not branded. It carries the credit in the manifest (`developer`,
   `homepage_url`) rather than in the UI. Listed on the hub as a tool.
-- Sibling apps: `byom`, `digitofono`, `the-stylus` (working repo
+- Sibling apps: `muaps`, `digitofono`, `the-stylus` (working repo
   `the-stylus-staging`).
 
 ## Docs
@@ -152,7 +152,7 @@ that are easy to break live here:
   one `message` field** — what the reader wrote, a rule, then the attached
   detail — because split across fields the service prints them in its own
   order, which puts the log above the sentence that explains it. The `subject`
-  is the app and what it is — `the stylus bug report`, `byom feedback` — so the
+  is the app and what it is — `the stylus bug report`, `Muaps feedback` — so the
   inbox sorts by app without a tag to parse. A rejected or unreachable POST falls back to "copy the
   report", which is the only path that needs no third party. No analytics, no
   cookies, no required email — that is the point of the page, not an oversight.
@@ -161,7 +161,7 @@ that are easy to break live here:
   only attachment UI the page has: a form POST cannot carry a file, and
   Web3Forms' uploads are a paid feature. The log goes in the body while the
   whole URL stays under 1800 characters — the ceiling older mail handlers
-  assume — which covers every app's snapshot (byom's library log is a 1.1 KB
+  assume — which covers every app's snapshot (Muaps's library log is a 1.1 KB
   URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
   (the stylus's 42 KB). Past the ceiling a mail URL would be truncated, which
   drops the log without saying anything, and no platform can be handed the file
@@ -315,11 +315,11 @@ choreography and the vendored country outlines are in
   with a page carries a **Report a bug** that writes its log and then links to
   `/feedback/?app=<slug>`; the label says what the log is. An app with a second
   place a fault appears gets a second bug link with a log written for that
-  screen — `byom`'s map menu carries the map's log (transform, points, the fix,
+  screen — Muaps's map menu carries the map's log (transform, points, the fix,
   the view) and its map list's footer carries the library log (every map, the
   section counts, storage) — because a report from the list cannot describe a
   transform it never had. A notes link (`&kind=note`) is the optional one and
-  carries nothing: `byom`'s guide and `match the gatherer`'s info overlay have
+  carries nothing: Muaps's guide and `match the gatherer`'s info overlay have
   one, and `the-stylus` does not, because a session can fail while signing in,
   while the pod list loads or inside a deck, so both of its links are bug
   reports. Detail: `docs/NEW-APP.md` → "Where the link goes".
