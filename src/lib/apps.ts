@@ -36,7 +36,7 @@ export const APPS: Record<string, AppInfo> = {
     placeholder: 'I asked for a hint twice and the app mocked me'
   },
   'the-stylus': {
-    name: 'the stylus',
+    name: 'The Stylus',
     icon: `${HUB}/the-stylus/og.png`,
     placeholder: 'all the cards have turned into Thallids'
   },

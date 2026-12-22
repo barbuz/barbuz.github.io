@@ -152,7 +152,7 @@ that are easy to break live here:
   one `message` field** — what the reader wrote, a rule, then the attached
   detail — because split across fields the service prints them in its own
   order, which puts the log above the sentence that explains it. The `subject`
-  is the app and what it is — `the stylus bug report`, `Muaps feedback` — so the
+  is the app and what it is — `The Stylus bug report`, `Muaps feedback` — so the
   inbox sorts by app without a tag to parse. A rejected or unreachable POST falls back to "copy the
   report", which is the only path that needs no third party. No analytics, no
   cookies, no required email — that is the point of the page, not an oversight.
@@ -163,7 +163,7 @@ that are easy to break live here:
   whole URL stays under 1800 characters — the ceiling older mail handlers
   assume — which covers every app's snapshot (Muaps's library log is a 1.1 KB
   URL, a map's diagnostic with two points 1.4 KB) and excludes a ring buffer
-  (the stylus's 42 KB). Past the ceiling a mail URL would be truncated, which
+  (The Stylus's 42 KB). Past the ceiling a mail URL would be truncated, which
   drops the log without saying anything, and no platform can be handed the file
   in the same tap: a share sheet refuses it as often as it takes it (Chrome for
   Android answers `canShare` with a yes and then throws `NotAllowedError`), and

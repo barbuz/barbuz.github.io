@@ -13,7 +13,7 @@ Canonical copy:
 An app is branded when it takes all of these:
 
 - **The palette**, as a vendored copy of the tokens (or a recorded opt-out, as
-  `the stylus` has).
+  `The Stylus` has).
 - **The type stack** for the face or faces it shows, or a recorded decision to
   opt out.
 - **Day/night**, resolved before first paint and persisted when chosen (or a
@@ -408,8 +408,9 @@ neither invents a ring buffer to fill the field. Two rules come with that:
 - Add a second serif, or a bold Leo display. Instrument Serif ships one weight.
 - Set `og:site_name`.
 - Use `↗` on a link that stays inside the app.
-- Change an app name's own capitalization: `Muaps` is capitalized;
-  `digitofono`, `match the gatherer` and `the stylus` are lowercase.
+- Change an app name's own capitalization: `Muaps` and `The Stylus` are
+  capitalised; `digitofono` and `match the gatherer` are lowercase. Only
+  `barbuz` is lowercase in every situation.
 - Hand-edit the vendored tokens or the generated OG PNG.
 
 ## Check before calling it done
@@ -428,7 +429,8 @@ neither invents a ring buffer to fill the field. Two rules come with that:
   `og:site_name` is absent.
 - `LICENSE` exists, `package.json` declares MIT, the README points at it, and
   `NOTICE` lists the brand assets the licence excludes.
-- App names are lowercase in prose and tags.
+- App names use their own casing in prose and tags; only `barbuz` is always
+  lowercase.
 - `npm run build` and the app's tests pass.
 - Check the narrow widths the app supports: the toggle and the credits line
   wrap, they do not overflow.

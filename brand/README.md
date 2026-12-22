@@ -81,8 +81,8 @@ hand-rolled renderer that draws strokes. An app icon is somebody else's art,
 raster or vector, so it goes through `resvg`.
 
 **The tile question.** Four of the five sit on the ground or near it: match's
-and Muaps' backgrounds are exactly `#0a0e17`, digitofono's `#0b0d12`, the
-stylus's is transparent. The extension's is a `#1c1b22` tile, and it stays: the
+and Muaps' backgrounds are exactly `#0a0e17`, digitofono's `#0b0d12`, The
+Stylus's is transparent. The extension's is a `#1c1b22` tile, and it stays: the
 add-on's tile is its own furniture, and its mark is the accent. A tile is kept
 where it is the app's identity rather than a container.
 

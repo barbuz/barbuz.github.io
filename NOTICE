@@ -20,7 +20,7 @@ It does not cover:
 - The design tokens in brand/tokens.json and the generated brand/tokens.css and
   brand/tokens.js.
 - The fonts in brand/fonts/, which are under the SIL Open Font License 1.1.
-- The app icons in brand/app-icons/, which belong to their apps. The stylus icon
+- The app icons in brand/app-icons/, which belong to their apps. The Stylus icon
   is Wizards fan content.
 - The barbuz name and mark. brand/mark.mjs is MIT as code, but the mark it draws
   is not licensed for use as a mark.

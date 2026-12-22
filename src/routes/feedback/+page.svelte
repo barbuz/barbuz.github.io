@@ -14,7 +14,7 @@
   // The handoff an app uses to attach its log. The apps and this page share
   // barbuz.github.io, so localStorage crosses between them; see docs/NEW-APP.md.
   const LOG_KEY = 'barbuz_feedback_attachment';
-  // The-stylus buffers 500 entries; a full one measures about 75 000 characters,
+  // The Stylus buffers 500 entries; a full one measures about 75 000 characters,
   // so this cap carries a complete log whole. It is not a limit of the service —
   // a text field of a few hundred KB is nothing to it — but a bound on what a
   // broken or hostile page could ask this one to POST.

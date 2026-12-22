@@ -65,11 +65,15 @@ Short, direct, pragmatic, dry. A joke on some occasions.
   answer, the answer has to arrive at once, and the device does not survive
   being used twice in one section.
 - **Case.** The **label register is lowercase** — eyebrows, tags — while an
-  app's own name keeps its wordmark (`barbuz`, `Muaps`, `digitofono`,
-  `the stylus`). **Prose is normal sentence case**, because lowercase prose reads as a gimmick and costs
-  legibility at paragraph length. Proper names and acronyms keep their case
-  inside a lowercase label: `for 3CB gurus` is lowercase, while `MTG daily
-  game` keeps the acronym's capitals because it is a name.
+  app's own name keeps its wordmark (`barbuz`, `The Stylus`, `Muaps`,
+  `digitofono`, `match the gatherer`). **`barbuz` is the only name that stays
+  lowercase in every situation**; every other app name takes the most natural
+  casing for the sentence, so lowercase is fine where it is the app's own
+  wordmark but is not forced. **Prose is normal sentence case**, because
+  lowercase prose reads as a gimmick and costs legibility at paragraph length.
+  Proper names and acronyms keep their case inside a lowercase label: `for 3CB
+  gurus` is lowercase, while `MTG daily game` keeps the acronym's capitals
+  because it is a name.
 - **The joke.** **No fixed budget — a joke goes in only when it fits.** The
   constraints that remain are about placement, not count: at the end of a
   thought, never carrying meaning, and never in a hero headline, button label,
@@ -144,12 +148,12 @@ Shared across both registers.
 | Internal links | No suffix — they are not leaving |
 | Self-hosted files | `PDF` tag, not `↗` — the file is ours, so an arrow would claim the reader is leaving the site when they are not. The tag names the file (`… Great Barrier Reef Data PDF`) |
 | Buttons | Sentence case, no full stop (`Get in touch`) |
-| Headings | **Title Case on the Leo face** (`Core Expertise`, `Get in Touch`). barbuz section heads are labels (`Apps`, `Tools`), as are card and nav headings — no stop, and an app name keeps its wordmark (`Muaps`, `match the gatherer`) |
+| Headings | **Title Case on the Leo face** (`Core Expertise`, `Get in Touch`). barbuz section heads are labels (`Apps`, `Tools`), as are card and nav headings — no stop, and an app name keeps its wordmark (`The Stylus`, `Muaps`, `match the gatherer`) |
 | Jokes | A joke does not travel down the page. Once it has landed in the masthead, a second version at the foot is a sign-off, not a joke |
-| App names | Match the app's own wordmark: `Muaps` is capitalized; `digitofono` and `match the gatherer` are lowercase |
+| App names | Match the app's own wordmark: `The Stylus` and `Muaps` are capitalised; `digitofono` and `match the gatherer` are lowercase. Only `barbuz` is lowercase in every situation |
 | Card tags | Name what the app is, not the technology (`real world maps`, not `PWA`). Lowercase label, and it may abbreviate a term the body spells out (`for 3CB gurus` above "3 Card Blind MTG result sheets") |
 | Nav labels | Landmarks, not one link per heading. A label must not restate its own heading |
-| Acronyms | Spell out for a broad audience, abbreviate for a specialist one (`Magic: The Gathering` on match the gatherer, `MTG` on the stylus) |
+| Acronyms | Spell out for a broad audience, abbreviate for a specialist one (`Magic: The Gathering` on match the gatherer, `MTG` on The Stylus) |
 | Em dash | Spaced, `—`, for an aside, or to land a claim on its list (`for their own sake — offline-first web apps, a musical instrument, a daily game`). Not a hyphen, not an en dash |
 | Ellipsis | Only for a trailing thought, never for suspense |
 | Numbers | Numerals (`3 Card Blind`), except at the start of a sentence |
@@ -207,5 +211,5 @@ Two carve-outs, both deliberate:
       cutting-edge, solutions, expertise*?
 - [ ] Is the joke in a place where it cannot carry meaning or mislead — and is
       it not a second version of one already made further up?
-- [ ] Are app names lowercase and links marked correctly?
+- [ ] Do app names use their own casing — and is `barbuz` lowercase?
 - [ ] Is it in Australian English — and did you leave identifiers alone?

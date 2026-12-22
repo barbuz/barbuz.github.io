@@ -39,7 +39,7 @@
   const tools: Card[] = [
     {
       tag: 'for 3CB gurus',
-      name: 'the stylus',
+      name: 'The Stylus',
       href: 'https://barbuz.github.io/the-stylus/',
       repo: 'https://github.com/barbuz/the-stylus',
       body: 'A browser tool for editing the 3 Card Blind MTG result sheets. It sits on top of the shared spreadsheet gurus used to keep by hand, so the old way still works. Most have switched.'
