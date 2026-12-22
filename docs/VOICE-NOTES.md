@@ -65,7 +65,7 @@ Short, direct, pragmatic, dry. A joke on some occasions.
   answer, the answer has to arrive at once, and the device does not survive
   being used twice in one section.
 - **Case.** The **label register is lowercase** — eyebrows, tags, the brand
-  name itself (`barbuz`, `muap`, `digitofono`, `the stylus`). **Prose is normal
+  name itself (`barbuz`, `muaps`, `digitofono`, `the stylus`). **Prose is normal
   sentence case**, because lowercase prose reads as a gimmick and costs
   legibility at paragraph length. Proper names and acronyms keep their case
   inside a lowercase label: `for 3CB gurus` is lowercase, while `MTG daily
@@ -144,9 +144,9 @@ Shared across both registers.
 | Internal links | No suffix — they are not leaving |
 | Self-hosted files | `PDF` tag, not `↗` — the file is ours, so an arrow would claim the reader is leaving the site when they are not. The tag names the file (`… Great Barrier Reef Data PDF`) |
 | Buttons | Sentence case, no full stop (`Get in touch`) |
-| Headings | **Title Case on the Leo face** (`Core Expertise`, `Get in Touch`). barbuz section heads are labels (`Apps`, `Tools`), as are card and nav headings — lowercase, no stop (`muap`, `match the gatherer`) |
+| Headings | **Title Case on the Leo face** (`Core Expertise`, `Get in Touch`). barbuz section heads are labels (`Apps`, `Tools`), as are card and nav headings — lowercase, no stop (`muaps`, `match the gatherer`) |
 | Jokes | A joke does not travel down the page. Once it has landed in the masthead, a second version at the foot is a sign-off, not a joke |
-| App names | Always lowercase, even mid-sentence (`muap`, `match the gatherer`) |
+| App names | Always lowercase, even mid-sentence (`muaps`, `match the gatherer`) |
 | Card tags | Name what the app is, not the technology (`real world maps`, not `PWA`). Lowercase label, and it may abbreviate a term the body spells out (`for 3CB gurus` above "3 Card Blind MTG result sheets") |
 | Nav labels | Landmarks, not one link per heading. A label must not restate its own heading |
 | Acronyms | Spell out for a broad audience, abbreviate for a specialist one (`Magic: The Gathering` on match the gatherer, `MTG` on the stylus) |

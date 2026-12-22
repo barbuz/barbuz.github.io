@@ -20,9 +20,9 @@ export type AppInfo = {
 const HUB = 'https://barbuz.github.io';
 
 export const APPS: Record<string, AppInfo> = {
-  muap: {
-    name: 'muap',
-    icon: `${HUB}/muap/og.png`,
+  muaps: {
+    name: 'Muaps',
+    icon: `${HUB}/muaps/og.png`,
     placeholder: 'my pin landed in the sea, roughly where a lighthouse is not'
   },
   digitofono: {

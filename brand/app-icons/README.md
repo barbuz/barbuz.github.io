@@ -10,7 +10,7 @@ the extension has no site of its own.
 | File | Copied from |
 |---|---|
 | `match-the-gatherer.png` | `match-the-gatherer/public/icons/icon-512.png` |
-| `muap.svg` | `muap/public/favicon.svg` |
+| `muaps.svg` | `muaps/public/favicon.svg` |
 | `digitofono.svg` | `digitofono/public/favicon.svg` |
 | `the-stylus.png` | `the-stylus/favicons/android-chrome-512x512.png` |
 | `data-tracker.png` | `firefox-data-tracker/src/icons/icon-128.png` |
@@ -28,7 +28,7 @@ trademarks as its own branding. The one obligation the policy adds is a
 disclaimer, and that belongs on the app's own page rather than in this repo.
 
 Four of the five sit on the ground or close to it: `match-the-gatherer.png` and
-`muap.svg` are `#0a0e17` (exactly the card ground), `digitofono.svg` is
+`muaps.svg` are `#0a0e17` (exactly the card ground), `digitofono.svg` is
 `#0b0d12`, and `the-stylus.png` is transparent. `data-tracker.png` carries a
 `#1c1b22` tile and keeps it — the extension is a Firefox add-on and its tile is
 its own furniture, with the mark in the accent.
