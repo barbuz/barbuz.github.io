@@ -138,8 +138,10 @@ that are easy to break live here:
   One app's log cannot ride on another's bug, and a reload cannot resurrect it.
 - **`src/lib/apps.ts` is what makes the chip possible.** It holds, per slug,
   the display name, the icon (absolute `https://barbuz.github.io/<slug>/og.png`,
-  the app's own art on the brand ground, so it needs no tile; the extension's is
-  `/og/icons/data-tracker.png`, local because it has no site)
+  or the root of an app that has its own domain, as Muaps'
+  `https://muaps.app/og.png`; the app's own art on the brand ground, so it needs
+  no tile; the extension's is `/og/icons/data-tracker.png`, local because it has
+  no site)
   and a placeholder in the app's voice — slightly silly on purpose, because the
   page is asking a person to describe a broken thing. It is **not** the hub's
   list of record; that one is in `BarbuzFace.svelte`. A slug missing here is not
@@ -220,12 +222,14 @@ Reasoning and the full argument: `docs/DESIGN-NOTES.md` → "The mark".
 
 Each hosted app serves its own square from its own repo:
 `https://barbuz.github.io/<slug>/og.png`, 512×512, the app's icon at 384px on the
-night ground. The icon is the app's, **the frame is the hub's**, and
-`brand/generate-og.mjs` is the reference for its numbers. `/feedback/` draws a
-hosted app's square in its heading chip at 48px and in the app menu at 24px, by
-**absolute URL** — the same request as a path in production, and one that still
-resolves in a local build, where the app's deployment is the only copy. A square
-keeps Discord's default thumbnail from cropping.
+night ground. An app on its own domain serves it at that domain's root instead
+(Muaps: `https://muaps.app/og.png`). The icon is the app's, **the frame is the
+hub's**, and `brand/generate-og.mjs` is the reference for its numbers.
+`/feedback/` draws a hosted app's square in its heading chip at 48px and in the
+app menu at 24px, by **absolute URL** — the same request as a path in
+production, and one that still resolves in a local build, where the app's
+deployment is the only copy. A square keeps Discord's default thumbnail from
+cropping.
 
 **The hub serves exactly one square**: `static/og/icons/data-tracker.png`, for
 the Firefox extension, which has no site of its own to render one.

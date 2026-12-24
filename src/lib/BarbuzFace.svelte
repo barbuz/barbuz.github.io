@@ -16,7 +16,7 @@
     {
       tag: 'real world maps',
       name: 'Muaps',
-      href: 'https://barbuz.github.io/muaps/',
+      href: 'https://muaps.app/',
       repo: 'https://github.com/barbuz/muaps',
       body: 'Maps usually are paper sheets. These are maps with u in it. Take a photo of any map, add some reference points, then see your live GPS position on it. Even with no signal.'
     },

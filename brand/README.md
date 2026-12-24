@@ -51,7 +51,8 @@ becomes the right call.
 ## The app icons
 
 Each hosted app serves its own square from its own repo, at
-`https://barbuz.github.io/<slug>/og.png`: 512×512, the app's icon at 384px,
+`https://barbuz.github.io/<slug>/og.png` (or at the root of its own domain, as
+Muaps does at `https://muaps.app/og.png`): 512×512, the app's icon at 384px,
 inset 64px, with a 0.223 corner ratio on the night ground `#0a0e17`. The icon is
 the app's; **the frame is the hub's**, and `brand/generate-og.mjs` is the
 reference for its numbers.

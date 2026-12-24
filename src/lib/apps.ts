@@ -22,7 +22,7 @@ const HUB = 'https://barbuz.github.io';
 export const APPS: Record<string, AppInfo> = {
   muaps: {
     name: 'Muaps',
-    icon: `${HUB}/muaps/og.png`,
+    icon: 'https://muaps.app/og.png',
     placeholder: 'my pin landed in the sea, roughly where a lighthouse is not'
   },
   digitofono: {
